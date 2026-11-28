@@ -1,5 +1,3 @@
-"""Árvores sintáticas abstratas da MiniLang."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field

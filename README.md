@@ -32,19 +32,24 @@ São **102 testes** automatizados cobrindo tanto as regras do Analisador Léxico
 
 | Arquivo | Responsabilidade |
 | :--- | :--- |
-| `minilang/parser.py` | Classe `Parser`: implementa a descida recursiva (expressões e comandos). |
-| `minilang/ast.py` | Estruturas de dados (DataClasses) que formam os nós da AST (`Programa`, `Binaria`, `Atribuicao`, etc). |
-| `minilang/tokens.py` | `TokenType` (24 tipos), `Token` e a tabela `PALAVRAS_RESERVADAS`. |
-| `minilang/diagnostics.py` | `Diagnostico`: símbolo inválido, linha, coluna e mensagem. |
-| `minilang/alfabeto.py` | Definição manual do alfabeto e normalização CRLF→NL. |
-| `minilang/lexer.py` | Classe `Lexer`: estado da varredura e operações léxicas. |
+| `minilang/analisador_sintatico.py` | Classe `AnalisadorSintatico`: implementa a descida recursiva (expressões e comandos). |
+| `minilang/tokens_ast.py` | Estruturas de dados (DataClasses) que formam os nós da AST (`Programa`, `Binaria`, `Atribuicao`, etc). |
+| `minilang/tokens.py` | `TipoToken` (24 tipos), `Token` e a tabela `PALAVRAS_RESERVADAS`. |
+| `minilang/alfabeto.py` | Definição manual do alfabeto. |
+| `minilang/analisador_lexico.py` | Classe `AnalisadorLexico`: estado da varredura e operações léxicas. Os erros léxicos são textos com linha, coluna e símbolo inválido. |
+| `saida_analisador_lexico.py` | Impressão do código-fonte, dos tokens e dos erros léxicos. |
+| `saida_analisador_sintatico.py` | Impressão da AST e do erro sintático. |
+| `saida_analisador_semantico.py` | Impressão das tabelas de símbolos, da AST anotada e dos diagnósticos semânticos. |
+| `minilang/gerador_ri.py` | Classe `GeradorRI`: gera a representação intermediária a partir da AST anotada. |
+| `minilang/tokens_ri.py` | Classes das instruções e dos operandos da representação intermediária. |
+| `saida_gerador_ri.py` | Impressão da representação intermediária e dos temporários. |
 | `main.py` | Leitura do arquivo e ponto de entrada da compilação. |
 
 ### Decisões centrais do Parser (Trabalho 02):
 
-*   **Descida Recursiva:** As regras da gramática foram mapeadas diretamente para métodos estruturais: `programa()`, `lista_itens()`, `item()`, `atribuicao()`, `declaracao()` e `saida()`.
+*   **Descida Recursiva:** As regras da gramática foram mapeadas diretamente para métodos estruturais: `analisar_codigo()`, `lista_itens()`, `ler_proximo_item()`, `atribuicao()`, `declaracao()` e `saida()`.
 *   **Precedência e Associatividade (Etapa 1):** Tratadas através do encadeamento de chamadas `expressao()` (Somas/Subtrações) -> `termo()` (Multiplicações/Divisões) -> `fator()` (Agrupamentos e Literais). O uso de laços `while` no parser garante a associatividade à esquerda, agrupando `10 - 3 - 2` corretamente como `(10 - 3) - 2`.
-*   **Diagnóstico Fail-Fast (Etapa 3):** O parser aborta a execução no primeiro erro sintático detectado. A exceção customizada `ParseError` captura o token atual para gerar mensagens amigáveis informando exatamente onde o código quebrou.
+*   **Diagnóstico Fail-Fast (Etapa 3):** O parser aborta a execução no primeiro erro sintático detectado. O erro é lançado como `SyntaxError`, com o token atual na mensagem, informando exatamente onde o código quebrou.
 
 ### Decisões centrais do Lexer (Trabalho 01):
 
@@ -54,5 +59,5 @@ São **102 testes** automatizados cobrindo tanto as regras do Analisador Léxico
 
 ## 5. Limitações de Escopo (Trabalho 02)
 
-*   **Escopo Restrito do Parser:** Conforme estipulado nos requisitos obrigatórios, a implementação atual foca unicamente em `int`, `print`, atribuições e expressões matemáticas. Comandos de bloco, condicionais (`if/else`) e laços (`while`) foram intencionalmente **removidos/ignorados** no `parser.py` para alinhar com os limites avaliativos desta entrega.
+*   **Escopo Restrito do Parser:** Conforme estipulado nos requisitos obrigatórios, a implementação atual foca unicamente em `int`, `print`, atribuições e expressões matemáticas. Comandos de bloco, condicionais (`if/else`) e laços (`while`) foram intencionalmente **removidos/ignorados** no `analisador_sintatico.py` para alinhar com os limites avaliativos desta entrega.
 *   **Sem Execução Semântica:** A AST gerada reflete a estrutura do programa. O parser não executa as operações matemáticas (ex: não resolve `2+3`), nem faz análise semântica (como verificar se uma variável foi declarada antes de ser usada).

@@ -1,26 +1,26 @@
-"""Testes que reproduzem literalmente as tabelas de exemplos do enunciado."""
-
 import pytest
 
-from minilang.lexer import tokenizar
-from minilang.tokens import TokenType
+from minilang.analisador_lexico import AnalisadorLexico
+from minilang.tokens import TipoToken
 
-T = TokenType
+T = TipoToken
+
+
+def erro(simbolo, linha, coluna):
+    return (
+        f"{linha}:{coluna} erro léxico: símbolo inválido {simbolo!r}: "
+        "não pertence ao alfabeto da MiniLang"
+    )
 
 
 def tipos(fonte):
-    tokens, _ = tokenizar(fonte)
+    tokens, _ = AnalisadorLexico(fonte).analisar_codigo()
     return [token.tipo for token in tokens]
 
 
 def posicoes(fonte):
-    tokens, _ = tokenizar(fonte)
+    tokens, _ = AnalisadorLexico(fonte).analisar_codigo()
     return [(token.tipo, token.lexema, token.linha, token.coluna) for token in tokens]
-
-
-# ----------------------------------------------------------------------
-# Seção 4.1 — Tokenização
-# ----------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -61,14 +61,9 @@ def test_tabela_4_1_tokenizacao(fonte, esperado):
 
 
 def test_tabela_4_1_entrada_vazia_nao_gera_diagnostico():
-    tokens, diagnosticos = tokenizar("")
+    tokens, diagnosticos = AnalisadorLexico("").analisar_codigo()
     assert (tokens[0].linha, tokens[0].coluna) == (1, 1)
     assert diagnosticos == []
-
-
-# ----------------------------------------------------------------------
-# Seção 4.2 — Posições e diagnósticos
-# ----------------------------------------------------------------------
 
 
 def test_tabela_4_2_quebra_de_linha_com_recuo():
@@ -80,8 +75,8 @@ def test_tabela_4_2_quebra_de_linha_com_recuo():
 
 
 def test_tabela_4_2_simbolo_invalido_no_inicio():
-    tokens, diagnosticos = tokenizar("@x")
-    assert [(d.simbolo, d.linha, d.coluna) for d in diagnosticos] == [("@", 1, 1)]
+    tokens, diagnosticos = AnalisadorLexico("@x").analisar_codigo()
+    assert diagnosticos == [erro("@", 1, 1)]
     assert [(t.tipo, t.linha, t.coluna) for t in tokens] == [
         (T.IDENT, 1, 2),
         (T.EOF, 1, 3),
@@ -105,11 +100,6 @@ def test_tabela_4_2_comentario_colado_e_operadores():
     ]
 
 
-# ----------------------------------------------------------------------
-# Seção 6 — Verificação individual
-# ----------------------------------------------------------------------
-
-
 def test_secao_6_condicional_completa():
     assert tipos("if(total2>=10){print(total2);}") == [
         T.KW_IF,
@@ -130,7 +120,7 @@ def test_secao_6_condicional_completa():
 
 
 def test_secao_6_ident_colado_em_operadores():
-    tokens, _ = tokenizar("intx===007;")
+    tokens, _ = AnalisadorLexico("intx===007;").analisar_codigo()
     assert [(t.tipo, t.lexema) for t in tokens] == [
         (T.IDENT, "intx"),
         (T.EQUAL_EQUAL, "=="),
@@ -142,7 +132,7 @@ def test_secao_6_ident_colado_em_operadores():
 
 
 def test_secao_6_identificador_com_digito():
-    tokens, _ = tokenizar("while1 != while")
+    tokens, _ = AnalisadorLexico("while1 != while").analisar_codigo()
     assert [(t.tipo, t.lexema) for t in tokens] == [
         (T.IDENT, "while1"),
         (T.BANG_EQUAL, "!="),
@@ -152,7 +142,7 @@ def test_secao_6_identificador_com_digito():
 
 
 def test_secao_6_numero_colado_em_reservada():
-    tokens, _ = tokenizar("2if <= 03")
+    tokens, _ = AnalisadorLexico("2if <= 03").analisar_codigo()
     assert [(t.tipo, t.lexema) for t in tokens] == [
         (T.INT_LITERAL, "2"),
         (T.KW_IF, "if"),
@@ -163,11 +153,8 @@ def test_secao_6_numero_colado_em_reservada():
 
 
 def test_secao_6_erros_e_continuidade():
-    tokens, diagnosticos = tokenizar("! @ !=")
-    assert [(d.simbolo, d.linha, d.coluna) for d in diagnosticos] == [
-        ("!", 1, 1),
-        ("@", 1, 3),
-    ]
+    tokens, diagnosticos = AnalisadorLexico("! @ !=").analisar_codigo()
+    assert diagnosticos == [erro("!", 1, 1), erro("@", 1, 3)]
     assert [(t.tipo, t.linha, t.coluna) for t in tokens] == [
         (T.BANG_EQUAL, 1, 5),
         (T.EOF, 1, 7),
@@ -175,18 +162,18 @@ def test_secao_6_erros_e_continuidade():
 
 
 def test_secao_6_identificador_ascii():
-    tokens, diagnosticos = tokenizar("vãlor")
+    tokens, diagnosticos = AnalisadorLexico("vãlor").analisar_codigo()
     assert [(t.tipo, t.lexema, t.coluna) for t in tokens] == [
         (T.IDENT, "v", 1),
         (T.IDENT, "lor", 3),
         (T.EOF, "", 6),
     ]
-    assert [(d.simbolo, d.linha, d.coluna) for d in diagnosticos] == [("ã", 1, 2)]
+    assert diagnosticos == [erro("ã", 1, 2)]
 
 
 def test_secao_6_posicoes_em_programa_multilinha():
     fonte = "int x;\nif(x<10){\n  print(x);\n}"
-    tokens, diagnosticos = tokenizar(fonte)
+    tokens, diagnosticos = AnalisadorLexico(fonte).analisar_codigo()
     por_posicao = {(t.linha, t.coluna): (t.tipo, t.lexema) for t in tokens}
 
     assert por_posicao[(1, 1)] == (T.KW_INT, "int")
@@ -207,7 +194,7 @@ def test_secao_6_tab_avanca_uma_coluna():
 
 
 def test_secao_6_rastreamento_de_tres_iguais():
-    tokens, _ = tokenizar("===")
+    tokens, _ = AnalisadorLexico("===").analisar_codigo()
     assert [(t.tipo, t.lexema, t.coluna) for t in tokens] == [
         (T.EQUAL_EQUAL, "==", 1),
         (T.ASSIGN, "=", 3),
@@ -217,7 +204,7 @@ def test_secao_6_rastreamento_de_tres_iguais():
 
 def test_secao_6_exatamente_um_eof():
     for fonte in ["", "x", "@", "// c", "int x;\n", "a\n\n\n"]:
-        tokens, _ = tokenizar(fonte)
+        tokens, _ = AnalisadorLexico(fonte).analisar_codigo()
         eofs = [t for t in tokens if t.tipo is T.EOF]
         assert len(eofs) == 1, fonte
         assert eofs[0] is tokens[-1]
