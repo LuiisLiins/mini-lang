@@ -4,6 +4,7 @@ from minilang.analisador_lexico import AnalisadorLexico
 from minilang.analisador_semantico import AnalisadorSemantico
 from minilang.analisador_sintatico import AnalisadorSintatico
 from minilang.gerador_ri import GeradorRI
+from minilang.gerador_bytecode import GeradorBytecode
 
 from saida_analisador_lexico import (
     imprimir_codigo_fonte,
@@ -17,6 +18,7 @@ from saida_analisador_semantico import (
 )
 from saida_analisador_sintatico import imprimir_ast, imprimir_erro_sintatico
 from saida_gerador_ri import imprimir_ri, imprimir_temporarios
+from saida_gerador_bytecode import imprimir_bytecode, imprimir_mapa_memoria
 
 
 def main(argv: list[str]) -> int:
@@ -65,6 +67,12 @@ def main(argv: list[str]) -> int:
 
     imprimir_ri(gerador)
     imprimir_temporarios(gerador)
+
+    gerador_bytecode = GeradorBytecode(gerador)
+    gerador_bytecode.gerar_codigo()
+
+    imprimir_mapa_memoria(gerador_bytecode)
+    imprimir_bytecode(gerador_bytecode)
 
     return 0
 
