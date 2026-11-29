@@ -1,9 +1,12 @@
+import json
 import sys
 
 from minilang.analisador_lexico import AnalisadorLexico
 from minilang.analisador_semantico import AnalisadorSemantico
 from minilang.analisador_sintatico import AnalisadorSintatico
 from minilang.gerador_ri import GeradorRI
+from maquina_virtual.erros import ErroExecucao
+from maquina_virtual.maquina_virtual import MaquinaVirtual
 from minilang.gerador_bytecode import GeradorBytecode
 
 from saida_analisador_lexico import (
@@ -19,6 +22,7 @@ from saida_analisador_semantico import (
 from saida_analisador_sintatico import imprimir_ast, imprimir_erro_sintatico
 from saida_gerador_ri import imprimir_ri, imprimir_temporarios
 from saida_gerador_bytecode import imprimir_bytecode, imprimir_mapa_memoria
+from saida_maquina_virtual import imprimir_erro_execucao, imprimir_saida_programa
 
 
 def main(argv: list[str]) -> int:
@@ -73,6 +77,19 @@ def main(argv: list[str]) -> int:
 
     imprimir_mapa_memoria(gerador_bytecode)
     imprimir_bytecode(gerador_bytecode)
+
+    #a vm recebe só o artefato serializado desta compilação
+    artefato = json.loads(gerador_bytecode.serializar())
+    maquina = MaquinaVirtual(artefato)
+
+    try:
+        maquina.executar()
+    except ErroExecucao as erro:
+        imprimir_saida_programa(maquina)
+        imprimir_erro_execucao(erro)
+        return 1
+
+    imprimir_saida_programa(maquina)
 
     return 0
 

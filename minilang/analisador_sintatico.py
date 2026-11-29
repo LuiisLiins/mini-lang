@@ -71,8 +71,8 @@ class AnalisadorSintatico:
 
         return Saida(expressao, comando.linha, comando.coluna)
 
-    def bloco(self) -> Bloco:
-        abertura = self.avancar_proximo_token()
+    def bloco(self, comando: str = "bloco") -> Bloco:
+        abertura = self.esperar_token(TipoToken.LBRACE, f"esperado '{{' para abrir o bloco do '{comando}'")
         itens = self.lista_itens(parar_em=TipoToken.RBRACE)
         self.esperar_token(TipoToken.RBRACE, "esperado '}' para fechar o bloco")
 
@@ -81,19 +81,19 @@ class AnalisadorSintatico:
     def comando_se(self) -> Se:
         comando = self.avancar_proximo_token()
         condicao = self.condicao("if")
-        entao = self.ler_proximo_item()
+        entao = self.bloco("if")
         senao = None
 
         if self.analisar_proximo_token().tipo == TipoToken.KW_ELSE:
             self.avancar_proximo_token()
-            senao = self.ler_proximo_item()
+            senao = self.bloco("else")
 
         return Se(condicao, entao, senao, comando.linha, comando.coluna)
 
     def comando_enquanto(self) -> Enquanto:
         comando = self.avancar_proximo_token()
         condicao = self.condicao("while")
-        corpo = self.ler_proximo_item()
+        corpo = self.bloco("while")
 
         return Enquanto(condicao, corpo, comando.linha, comando.coluna)
 
