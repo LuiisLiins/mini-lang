@@ -5,7 +5,6 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 
-
 def rodar(*args):
     ambiente = dict(os.environ, PYTHONIOENCODING="utf-8")
     return subprocess.run(
@@ -17,19 +16,16 @@ def rodar(*args):
         env=ambiente,
     )
 
-
 def test_programa_valido_sai_com_codigo_zero():
     resultado = rodar("examples/programa.min")
     assert resultado.returncode == 0
     assert "AST ESPERADA" not in resultado.stdout
     assert "Programa" in resultado.stdout
 
-
 def test_programa_valido_nao_lista_diagnosticos():
     resultado = rodar("examples/programa.min")
     assert "erro léxico" not in resultado.stdout
     assert "ERRO SINTÁTICO" not in resultado.stdout
-
 
 def test_programa_com_erros_sai_com_codigo_um():
     resultado = rodar("examples/erros.min")
@@ -37,17 +33,14 @@ def test_programa_com_erros_sai_com_codigo_um():
     assert "erro léxico" in resultado.stdout
     assert "@" in resultado.stdout
 
-
 def test_arquivo_inexistente_sai_com_codigo_dois():
     resultado = rodar("examples/nao_existe.min")
     assert resultado.returncode == 2
-
 
 def test_uso_sem_argumento_sai_com_codigo_dois():
     resultado = rodar()
     assert resultado.returncode == 2
     assert "uso:" in resultado.stderr
-
 
 def test_saida_segue_o_formato_do_enunciado(tmp_path):
     programa = tmp_path / "p.min"
@@ -80,7 +73,6 @@ Programa
     assert resultado.stdout.startswith(esperado)
     assert "DIAGNÓSTICOS SEMÂNTICOS" in resultado.stdout
 
-
 def test_saida_funciona_com_terminal_sem_utf8():
     ambiente = dict(os.environ, PYTHONIOENCODING="cp1252")
     resultado = subprocess.run(
@@ -92,14 +84,12 @@ def test_saida_funciona_com_terminal_sem_utf8():
     assert resultado.returncode == 0
     assert "└─" in resultado.stdout.decode("utf-8")
 
-
 def test_ast_anotada_mostra_o_tipo_da_expressao_atribuida(tmp_path):
     programa = tmp_path / "p.min"
     programa.write_text("int x; x = true;", encoding="utf-8")
     resultado = rodar(str(programa))
     assert "Atrib(x) -> s0 (int) [expr: bool]" in resultado.stdout
     assert "Booleano(true): bool" in resultado.stdout
-
 
 def test_arquivo_que_nao_e_utf8_sai_com_codigo_dois(tmp_path):
     programa = tmp_path / "p.min"

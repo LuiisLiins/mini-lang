@@ -1,11 +1,9 @@
 from minilang.analisador_lexico import AnalisadorLexico
 from minilang.tokens import TipoToken
 
-
 def pares(fonte):
     tokens, _ = AnalisadorLexico(fonte).analisar_codigo()
     return [(token.tipo, token.lexema) for token in tokens]
-
 
 def test_palavras_reservadas_do_nucleo_e_da_extensao():
     assert pares("int print if else while") == [
@@ -17,7 +15,6 @@ def test_palavras_reservadas_do_nucleo_e_da_extensao():
         (TipoToken.EOF, ""),
     ]
 
-
 def test_reservada_so_e_consultada_apos_o_maior_ident():
     assert pares("int intx ifx while") == [
         (TipoToken.KW_INT, "int"),
@@ -27,7 +24,6 @@ def test_reservada_so_e_consultada_apos_o_maior_ident():
         (TipoToken.EOF, ""),
     ]
 
-
 def test_identificador_com_digito_no_fim_nao_vira_reservada():
     assert pares("while1 != while") == [
         (TipoToken.IDENT, "while1"),
@@ -35,7 +31,6 @@ def test_identificador_com_digito_no_fim_nao_vira_reservada():
         (TipoToken.KW_WHILE, "while"),
         (TipoToken.EOF, ""),
     ]
-
 
 def test_identificador_aceita_underscore_e_maiusculas():
     assert pares("_x Total_2 __ INT") == [
@@ -46,7 +41,6 @@ def test_identificador_aceita_underscore_e_maiusculas():
         (TipoToken.EOF, ""),
     ]
 
-
 def test_reservadas_sao_case_sensitive():
     assert pares("If WHILE Print") == [
         (TipoToken.IDENT, "If"),
@@ -55,7 +49,6 @@ def test_reservadas_sao_case_sensitive():
         (TipoToken.EOF, ""),
     ]
 
-
 def test_inteiro_aceita_zeros_a_esquerda():
     assert pares("007 0 42") == [
         (TipoToken.INT_LITERAL, "007"),
@@ -63,7 +56,6 @@ def test_inteiro_aceita_zeros_a_esquerda():
         (TipoToken.INT_LITERAL, "42"),
         (TipoToken.EOF, ""),
     ]
-
 
 def test_sinais_formam_tokens_separados_do_literal():
     assert pares("007 -10 +7") == [
@@ -75,7 +67,6 @@ def test_sinais_formam_tokens_separados_do_literal():
         (TipoToken.EOF, ""),
     ]
 
-
 def test_numero_seguido_de_letra_produz_dois_tokens_validos():
     assert pares("2total total-2") == [
         (TipoToken.INT_LITERAL, "2"),
@@ -86,7 +77,6 @@ def test_numero_seguido_de_letra_produz_dois_tokens_validos():
         (TipoToken.EOF, ""),
     ]
 
-
 def test_numero_colado_em_reservada():
     assert pares("2if <= 03") == [
         (TipoToken.INT_LITERAL, "2"),
@@ -95,7 +85,6 @@ def test_numero_colado_em_reservada():
         (TipoToken.INT_LITERAL, "03"),
         (TipoToken.EOF, ""),
     ]
-
 
 def test_ident_colado_em_operadores():
     assert pares("intx===007;") == [
@@ -107,7 +96,6 @@ def test_ident_colado_em_operadores():
         (TipoToken.EOF, ""),
     ]
 
-
 def test_divisao_entre_identificadores():
     assert pares("a/b") == [
         (TipoToken.IDENT, "a"),
@@ -115,7 +103,6 @@ def test_divisao_entre_identificadores():
         (TipoToken.IDENT, "b"),
         (TipoToken.EOF, ""),
     ]
-
 
 def test_posicao_inicial_do_identificador_e_do_numero():
     tokens, _ = AnalisadorLexico("  total2 99").analisar_codigo()

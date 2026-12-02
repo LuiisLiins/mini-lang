@@ -12,7 +12,6 @@ from minilang.tokens_ast import (
     Variavel,
 )
 
-
 def descrever_no_anotado(no: Any, analisador: AnalisadorSemantico) -> str:
     simbolo = analisador.vinculos.get(id(no))
     vinculo = simbolo.id if simbolo else "ERRO"
@@ -36,7 +35,6 @@ def descrever_no_anotado(no: Any, analisador: AnalisadorSemantico) -> str:
     else:
         return type(no).__name__
 
-
 def imprimir_tabelas_simbolos(analisador: AnalisadorSemantico) -> None:
     print("\n" + "=" * 60)
     print("1. TABELAS DE SÍMBOLOS POR ESCOPO")
@@ -53,14 +51,12 @@ def imprimir_tabelas_simbolos(analisador: AnalisadorSemantico) -> None:
         for simbolo in tabela.simbolos.values():
             print(f"  {simbolo.id:<8} | {simbolo.nome:<15} | {simbolo.tipo.value:<6} | {simbolo.origem}")
 
-
 def imprimir_ast_anotada(programa: Programa, analisador: AnalisadorSemantico) -> None:
     print("\n" + "=" * 60)
     print("2. AST ANOTADA")
     print("=" * 60)
     print("Programa")
     imprimir_arvore(programa, lambda no: descrever_no_anotado(no, analisador))
-
 
 def imprimir_erros_semanticos(analisador: AnalisadorSemantico) -> None:
     print("\n" + "=" * 60)

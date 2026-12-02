@@ -14,7 +14,6 @@ from minilang.tokens_ast import (
     Variavel,
 )
 
-
 def filhos_de(no: Any) -> list:
     if isinstance(no, Programa):
         return no.declaracoes
@@ -33,7 +32,6 @@ def filhos_de(no: Any) -> list:
     else:
         return []
 
-
 def descrever_no(no: Any) -> str:
     if isinstance(no, Declaracao):
         return f"Declaracao (tipo {no.tipo}, nome {no.nome})"
@@ -50,7 +48,6 @@ def descrever_no(no: Any) -> str:
     else:
         return type(no).__name__
 
-
 def imprimir_arvore(no: Any, descrever, prefixo: str = "") -> None:
     filhos = filhos_de(no)
 
@@ -59,12 +56,10 @@ def imprimir_arvore(no: Any, descrever, prefixo: str = "") -> None:
         print(f"{prefixo}{'└─ ' if eh_ultimo else '├─ '}{descrever(filho)}")
         imprimir_arvore(filho, descrever, prefixo + ("   " if eh_ultimo else "│  "))
 
-
 def imprimir_ast(programa: Programa) -> None:
     print("\nAST")
     print("Programa")
     imprimir_arvore(programa, descrever_no)
-
 
 def imprimir_erro_sintatico(erro: SyntaxError) -> None:
     print("\nERRO SINTÁTICO:\n")

@@ -3,7 +3,6 @@ from typing import Any
 
 from minilang.analisador_semantico import Simbolo, Tipo
 
-
 @dataclass(frozen=True)
 class Constante:
     valor: int | bool
@@ -14,7 +13,6 @@ class Constante:
             return str(self.valor).lower()
         return str(self.valor)
 
-
 @dataclass(frozen=True)
 class Temporario:
     id: str
@@ -22,7 +20,6 @@ class Temporario:
 
     def __str__(self) -> str:
         return self.id
-
 
 @dataclass(frozen=True)
 class ReferenciaSimbolo:
@@ -35,14 +32,12 @@ class ReferenciaSimbolo:
     def __str__(self) -> str:
         return self.simbolo.id
 
-
 @dataclass(frozen=True)
 class Rotulo:
     nome: str
 
     def __str__(self) -> str:
         return f"{self.nome}:"
-
 
 @dataclass(frozen=True)
 class Copia:
@@ -53,7 +48,6 @@ class Copia:
 
     def __str__(self) -> str:
         return f"{self.destino} = {self.operando}"
-
 
 @dataclass(frozen=True)
 class OperacaoBinaria:
@@ -67,7 +61,6 @@ class OperacaoBinaria:
     def __str__(self) -> str:
         return f"{self.destino} = {self.esquerda} {self.operador} {self.direita}"
 
-
 @dataclass(frozen=True)
 class Desvio:
     rotulo: str
@@ -76,7 +69,6 @@ class Desvio:
 
     def __str__(self) -> str:
         return f"GOTO {self.rotulo}"
-
 
 @dataclass(frozen=True)
 class DesvioSeFalso:
@@ -87,7 +79,6 @@ class DesvioSeFalso:
 
     def __str__(self) -> str:
         return f"IF_FALSE {self.condicao} GOTO {self.rotulo}"
-
 
 @dataclass(frozen=True)
 class Imprimir:

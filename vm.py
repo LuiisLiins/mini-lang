@@ -1,9 +1,7 @@
 import sys
 
-from maquina_virtual.erros import ErroExecucao
 from maquina_virtual.leitor_bytecode import ler_arquivo
 from maquina_virtual.maquina_virtual import MaquinaVirtual
-
 
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
@@ -12,7 +10,7 @@ def main(argv: list[str]) -> int:
 
     try:
         artefato = ler_arquivo(argv[1])
-    except ErroExecucao as erro:
+    except RuntimeError as erro:
         print(erro, file=sys.stderr)
         return 2
 
@@ -20,7 +18,7 @@ def main(argv: list[str]) -> int:
 
     try:
         maquina.executar()
-    except ErroExecucao as erro:
+    except RuntimeError as erro:
         for linha in maquina.saida:
             print(linha)
         print(erro, file=sys.stderr)
@@ -30,7 +28,6 @@ def main(argv: list[str]) -> int:
         print(linha)
 
     return 0
-
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")

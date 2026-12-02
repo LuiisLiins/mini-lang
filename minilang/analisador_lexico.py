@@ -12,7 +12,6 @@ from minilang.tokens import (
     TipoToken,
 )
 
-
 class AnalisadorLexico:
     def __init__(self, fonte: str) -> None:
         self.fonte = fonte

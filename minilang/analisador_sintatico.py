@@ -15,7 +15,6 @@ from minilang.tokens_ast import (
     Variavel,
 )
 
-
 class AnalisadorSintatico:
     def __init__(self, tokens: list[Token]) -> None:
         self.tokens = tokens

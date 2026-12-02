@@ -1,9 +1,6 @@
 from dataclasses import dataclass
 from typing import Any
 
-
-VERSAO_FORMATO = "minilang-bytecode/1"
-
 OPERADORES_BINARIOS = {
     "+": "ADD",
     "-": "SUB",
@@ -18,7 +15,6 @@ OPERADORES_BINARIOS = {
     "AND": "AND",
     "OR": "OR",
 }
-
 
 @dataclass(frozen=True)
 class Instrucao:

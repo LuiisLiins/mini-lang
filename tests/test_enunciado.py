@@ -5,23 +5,19 @@ from minilang.tokens import TipoToken
 
 T = TipoToken
 
-
 def erro(simbolo, linha, coluna):
     return (
         f"{linha}:{coluna} erro léxico: símbolo inválido {simbolo!r}: "
         "não pertence ao alfabeto da MiniLang"
     )
 
-
 def tipos(fonte):
     tokens, _ = AnalisadorLexico(fonte).analisar_codigo()
     return [token.tipo for token in tokens]
 
-
 def posicoes(fonte):
     tokens, _ = AnalisadorLexico(fonte).analisar_codigo()
     return [(token.tipo, token.lexema, token.linha, token.coluna) for token in tokens]
-
 
 @pytest.mark.parametrize(
     "fonte, esperado",
@@ -59,12 +55,10 @@ def posicoes(fonte):
 def test_tabela_4_1_tokenizacao(fonte, esperado):
     assert tipos(fonte) == esperado
 
-
 def test_tabela_4_1_entrada_vazia_nao_gera_diagnostico():
     tokens, diagnosticos = AnalisadorLexico("").analisar_codigo()
     assert (tokens[0].linha, tokens[0].coluna) == (1, 1)
     assert diagnosticos == []
-
 
 def test_tabela_4_2_quebra_de_linha_com_recuo():
     assert posicoes("int\n  valor") == [
@@ -72,7 +66,6 @@ def test_tabela_4_2_quebra_de_linha_com_recuo():
         (T.IDENT, "valor", 2, 3),
         (T.EOF, "", 2, 8),
     ]
-
 
 def test_tabela_4_2_simbolo_invalido_no_inicio():
     tokens, diagnosticos = AnalisadorLexico("@x").analisar_codigo()
@@ -82,13 +75,11 @@ def test_tabela_4_2_simbolo_invalido_no_inicio():
         (T.EOF, 1, 3),
     ]
 
-
 def test_tabela_4_2_comentario_antes_de_reservada():
     assert posicoes("// comentário\n  while") == [
         (T.KW_WHILE, "while", 2, 3),
         (T.EOF, "", 2, 8),
     ]
-
 
 def test_tabela_4_2_comentario_colado_e_operadores():
     assert posicoes("a//x\n  >==b") == [
@@ -98,7 +89,6 @@ def test_tabela_4_2_comentario_colado_e_operadores():
         (T.IDENT, "b", 2, 6),
         (T.EOF, "", 2, 7),
     ]
-
 
 def test_secao_6_condicional_completa():
     assert tipos("if(total2>=10){print(total2);}") == [
@@ -118,7 +108,6 @@ def test_secao_6_condicional_completa():
         T.EOF,
     ]
 
-
 def test_secao_6_ident_colado_em_operadores():
     tokens, _ = AnalisadorLexico("intx===007;").analisar_codigo()
     assert [(t.tipo, t.lexema) for t in tokens] == [
@@ -130,7 +119,6 @@ def test_secao_6_ident_colado_em_operadores():
         (T.EOF, ""),
     ]
 
-
 def test_secao_6_identificador_com_digito():
     tokens, _ = AnalisadorLexico("while1 != while").analisar_codigo()
     assert [(t.tipo, t.lexema) for t in tokens] == [
@@ -139,7 +127,6 @@ def test_secao_6_identificador_com_digito():
         (T.KW_WHILE, "while"),
         (T.EOF, ""),
     ]
-
 
 def test_secao_6_numero_colado_em_reservada():
     tokens, _ = AnalisadorLexico("2if <= 03").analisar_codigo()
@@ -151,7 +138,6 @@ def test_secao_6_numero_colado_em_reservada():
         (T.EOF, ""),
     ]
 
-
 def test_secao_6_erros_e_continuidade():
     tokens, diagnosticos = AnalisadorLexico("! @ !=").analisar_codigo()
     assert diagnosticos == [erro("!", 1, 1), erro("@", 1, 3)]
@@ -159,7 +145,6 @@ def test_secao_6_erros_e_continuidade():
         (T.BANG_EQUAL, 1, 5),
         (T.EOF, 1, 7),
     ]
-
 
 def test_secao_6_identificador_ascii():
     tokens, diagnosticos = AnalisadorLexico("vãlor").analisar_codigo()
@@ -169,7 +154,6 @@ def test_secao_6_identificador_ascii():
         (T.EOF, "", 6),
     ]
     assert diagnosticos == [erro("ã", 1, 2)]
-
 
 def test_secao_6_posicoes_em_programa_multilinha():
     fonte = "int x;\nif(x<10){\n  print(x);\n}"
@@ -185,13 +169,11 @@ def test_secao_6_posicoes_em_programa_multilinha():
     assert por_posicao[(4, 2)] == (T.EOF, "")
     assert diagnosticos == []
 
-
 def test_secao_6_tab_avanca_uma_coluna():
     assert posicoes("\tprint") == [
         (T.KW_PRINT, "print", 1, 2),
         (T.EOF, "", 1, 7),
     ]
-
 
 def test_secao_6_rastreamento_de_tres_iguais():
     tokens, _ = AnalisadorLexico("===").analisar_codigo()
@@ -200,7 +182,6 @@ def test_secao_6_rastreamento_de_tres_iguais():
         (T.ASSIGN, "=", 3),
         (T.EOF, "", 4),
     ]
-
 
 def test_secao_6_exatamente_um_eof():
     for fonte in ["", "x", "@", "// c", "int x;\n", "a\n\n\n"]:

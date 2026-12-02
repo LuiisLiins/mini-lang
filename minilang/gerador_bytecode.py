@@ -3,7 +3,7 @@ from typing import Any
 
 from minilang.analisador_semantico import Tipo
 from minilang.gerador_ri import GeradorRI
-from minilang.tokens_bytecode import OPERADORES_BINARIOS, VERSAO_FORMATO, Instrucao
+from minilang.tokens_bytecode import OPERADORES_BINARIOS, Instrucao
 from minilang.tokens_ri import (
     Constante,
     Copia,
@@ -13,7 +13,6 @@ from minilang.tokens_ri import (
     OperacaoBinaria,
     Rotulo,
 )
-
 
 class GeradorBytecode:
     def __init__(self, gerador_ri: GeradorRI) -> None:
@@ -110,7 +109,7 @@ class GeradorBytecode:
                 mapa_origem[str(indice)] = [instrucao.linha, instrucao.coluna]
 
         artefato = {
-            "versao": VERSAO_FORMATO,
+            "versao": "minilang-bytecode/1",
             "instrucoes": instrucoes,
             "tipos_memoria": [tipo.value for tipo in self.tipos_memoria],
             "mapa_origem": mapa_origem,

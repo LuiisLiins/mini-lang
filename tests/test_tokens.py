@@ -1,9 +1,7 @@
 from minilang.tokens import PALAVRAS_RESERVADAS, Token, TipoToken
 
-
 def test_existem_24_tipos_de_token():
     assert len(TipoToken) == 24
-
 
 def test_tipos_obrigatorios_do_enunciado():
     esperados = [
@@ -17,7 +15,6 @@ def test_tipos_obrigatorios_do_enunciado():
     for nome in esperados:
         assert hasattr(TipoToken, nome), f"TipoToken.{nome} não existe"
 
-
 def test_tabela_de_palavras_reservadas():
     assert PALAVRAS_RESERVADAS == {
         "int": TipoToken.KW_INT,
@@ -26,7 +23,6 @@ def test_tabela_de_palavras_reservadas():
         "else": TipoToken.KW_ELSE,
         "while": TipoToken.KW_WHILE,
     }
-
 
 def test_token_guarda_tipo_lexema_linha_e_coluna():
     token = Token(TipoToken.IDENT, "total2", 3, 7)

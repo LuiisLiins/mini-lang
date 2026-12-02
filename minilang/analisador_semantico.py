@@ -16,12 +16,10 @@ from minilang.tokens_ast import (
     Variavel,
 )
 
-
 class Tipo(Enum):
     INT = "int"
     BOOL = "bool"
     ERRO = "ERRO"
-
 
 REGRAS_OPERADORES = {
     "+": (Tipo.INT, Tipo.INT),
@@ -38,7 +36,6 @@ REGRAS_OPERADORES = {
     "or": (Tipo.BOOL, Tipo.BOOL),
 }
 
-
 @dataclass(frozen=True)
 class Simbolo:
     id: str
@@ -51,7 +48,6 @@ class Simbolo:
     @property
     def origem(self) -> str:
         return f"{self.linha}:{self.coluna}"
-
 
 @dataclass
 class TabelaSimbolos:
@@ -68,7 +64,6 @@ class TabelaSimbolos:
             tabela = tabela.pai
 
         return None
-
 
 class AnalisadorSemantico:
     def __init__(self) -> None:

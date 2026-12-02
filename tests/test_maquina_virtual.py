@@ -2,33 +2,27 @@ import json
 
 import pytest
 
-from maquina_virtual.erros import ErroExecucao
-from maquina_virtual.leitor_bytecode import VERSAO_SUPORTADA, ler_arquivo
+from maquina_virtual.leitor_bytecode import ler_arquivo
 from maquina_virtual.maquina_virtual import MaquinaVirtual, dividir_truncando
-
 
 def artefato(instrucoes, tipos_memoria=None, mapa_origem=None):
     return {
-        "versao": VERSAO_SUPORTADA,
+        "versao": "minilang-bytecode/1",
         "instrucoes": instrucoes,
         "tipos_memoria": tipos_memoria or [],
         "mapa_origem": mapa_origem or {},
     }
 
-
 def executar(instrucoes, tipos_memoria=None, mapa_origem=None):
     return MaquinaVirtual(artefato(instrucoes, tipos_memoria, mapa_origem)).executar()
 
-
-def erro_de(instrucoes, tipos_memoria=None, mapa_origem=None) -> ErroExecucao:
-    with pytest.raises(ErroExecucao) as info:
+def erro_de(instrucoes, tipos_memoria=None, mapa_origem=None) -> RuntimeError:
+    with pytest.raises(RuntimeError) as info:
         executar(instrucoes, tipos_memoria, mapa_origem)
     return info.value
 
-
 def test_halt_sem_saida():
     assert executar([{"op": "HALT"}]) == []
-
 
 def test_load_e_store():
     assert executar(
@@ -42,10 +36,8 @@ def test_load_e_store():
         ["int"],
     ) == ["42"]
 
-
 def test_print_de_booleano():
     assert executar([{"op": "PUSH_BOOL", "arg": True}, {"op": "PRINT"}, {"op": "HALT"}]) == ["true"]
-
 
 @pytest.mark.parametrize(
     "opcode, esquerda, direita, esperado",
@@ -76,7 +68,6 @@ def test_operacoes_inteiras(opcode, esquerda, direita, esperado):
         ]
     ) == [esperado]
 
-
 @pytest.mark.parametrize(
     "opcode, esquerda, direita, esperado",
     [
@@ -97,11 +88,9 @@ def test_operacoes_booleanas(opcode, esquerda, direita, esperado):
         ]
     ) == [esperado]
 
-
 def test_divisao_trunca_sem_float():
     assert dividir_truncando(-7, 2) == -3
     assert dividir_truncando(2**40 + 1, 2) == 2**39
-
 
 def test_jmp_false_consome_a_condicao_nos_dois_caminhos():
     for condicao in (True, False):
@@ -117,7 +106,6 @@ def test_jmp_false_consome_a_condicao_nos_dois_caminhos():
         maquina.executar()
         assert maquina.pilha == []
 
-
 def test_jmp_false_desvia_so_quando_falso():
     programa = lambda condicao: [
         {"op": "PUSH_BOOL", "arg": condicao},
@@ -129,7 +117,6 @@ def test_jmp_false_desvia_so_quando_falso():
     assert executar(programa(True)) == ["1"]
     assert executar(programa(False)) == []
 
-
 def test_jmp_incondicional():
     assert executar(
         [
@@ -139,7 +126,6 @@ def test_jmp_incondicional():
             {"op": "HALT"},
         ]
     ) == []
-
 
 def test_execucoes_sao_isoladas():
     maquina = MaquinaVirtual(
@@ -153,15 +139,13 @@ def test_execucoes_sao_isoladas():
         )
     )
     maquina.memoria = [99]
-    with pytest.raises(ErroExecucao, match="antes de ser escrita"):
+    with pytest.raises(RuntimeError, match="antes de ser escrita"):
         maquina.executar()
-
 
 def test_executar_duas_vezes_da_a_mesma_saida():
     maquina = MaquinaVirtual(artefato([{"op": "PUSH_INT", "arg": 5}, {"op": "PRINT"}, {"op": "HALT"}]))
     assert maquina.executar() == ["5"]
     assert maquina.executar() == ["5"]
-
 
 def test_divisao_por_zero_aponta_para_a_origem():
     erro = erro_de(
@@ -174,28 +158,22 @@ def test_divisao_por_zero_aponta_para_a_origem():
         mapa_origem={"2": [1, 9]},
     )
     assert "divisão por zero" in str(erro)
-    assert erro.origem == [1, 9]
-
+    assert str(erro).startswith("1:9:")
 
 def test_instrucao_invalida():
     assert "instrução inválida" in str(erro_de([{"op": "XYZ"}, {"op": "HALT"}]))
 
-
 def test_argumento_ausente_e_instrucao_invalida():
     assert "instrução inválida" in str(erro_de([{"op": "PUSH_INT"}, {"op": "HALT"}]))
-
 
 def test_posicao_de_memoria_invalida():
     assert "posição de memória inválida" in str(erro_de([{"op": "LOAD", "arg": 3}, {"op": "HALT"}], ["int"]))
 
-
 def test_destino_de_salto_invalido():
     assert "destino de salto inválido" in str(erro_de([{"op": "JMP", "arg": 50}, {"op": "HALT"}]))
 
-
 def test_leitura_de_posicao_nao_escrita():
     assert "antes de ser escrita" in str(erro_de([{"op": "LOAD", "arg": 0}, {"op": "HALT"}], ["int"]))
-
 
 def test_tipos_incompativeis_na_operacao():
     erro = erro_de(
@@ -203,11 +181,9 @@ def test_tipos_incompativeis_na_operacao():
     )
     assert "tipos incompatíveis" in str(erro)
 
-
 def test_tipos_incompativeis_no_store():
     erro = erro_de([{"op": "PUSH_BOOL", "arg": True}, {"op": "STORE", "arg": 0}, {"op": "HALT"}], ["int"])
     assert "tipos incompatíveis" in str(erro)
-
 
 def test_igualdade_com_tipos_diferentes():
     erro = erro_de(
@@ -215,39 +191,33 @@ def test_igualdade_com_tipos_diferentes():
     )
     assert "tipos incompatíveis" in str(erro)
 
-
 def test_pilha_insuficiente():
     assert "pilha insuficiente" in str(erro_de([{"op": "PUSH_INT", "arg": 1}, {"op": "ADD"}, {"op": "HALT"}]))
-
 
 def test_programa_sem_halt():
     assert "pc fora do programa" in str(erro_de([{"op": "PUSH_INT", "arg": 1}]))
 
-
 def test_limite_de_passos():
     maquina = MaquinaVirtual(artefato([{"op": "JMP", "arg": 0}]), limite_passos=100)
-    with pytest.raises(ErroExecucao, match="limite"):
+    with pytest.raises(RuntimeError, match="limite"):
         maquina.executar()
-
 
 def test_leitor_rejeita_versao_desconhecida(tmp_path):
     caminho = tmp_path / "x.bc"
     dados = artefato([{"op": "HALT"}])
     dados["versao"] = "outra/9"
     caminho.write_text(json.dumps(dados), encoding="utf-8")
-    with pytest.raises(ErroExecucao, match="versão"):
+    with pytest.raises(RuntimeError, match="versão"):
         ler_arquivo(str(caminho))
-
 
 def test_leitor_rejeita_campo_ausente(tmp_path):
     caminho = tmp_path / "x.bc"
-    caminho.write_text(json.dumps({"versao": VERSAO_SUPORTADA}), encoding="utf-8")
-    with pytest.raises(ErroExecucao, match="instrucoes"):
+    caminho.write_text(json.dumps({"versao": "minilang-bytecode/1"}), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="instrucoes"):
         ler_arquivo(str(caminho))
-
 
 def test_leitor_rejeita_json_invalido(tmp_path):
     caminho = tmp_path / "x.bc"
     caminho.write_text("{ isso não é json", encoding="utf-8")
-    with pytest.raises(ErroExecucao):
+    with pytest.raises(RuntimeError):
         ler_arquivo(str(caminho))

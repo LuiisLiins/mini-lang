@@ -1,11 +1,9 @@
 from minilang.analisador_lexico import AnalisadorLexico
 from minilang.tokens import TipoToken
 
-
 def tipos(fonte):
     tokens, _ = AnalisadorLexico(fonte).analisar_codigo()
     return [token.tipo for token in tokens]
-
 
 def test_entrada_vazia_produz_apenas_eof():
     tokens, diagnosticos = AnalisadorLexico("").analisar_codigo()
@@ -15,12 +13,10 @@ def test_entrada_vazia_produz_apenas_eof():
     assert (tokens[0].linha, tokens[0].coluna) == (1, 1)
     assert diagnosticos == []
 
-
 def test_somente_espacos_produz_apenas_eof():
     tokens, diagnosticos = AnalisadorLexico("   \t \n  ").analisar_codigo()
     assert [token.tipo for token in tokens] == [TipoToken.EOF]
     assert diagnosticos == []
-
 
 def test_operadores_aritmeticos():
     assert tipos("+-*/") == [
@@ -30,7 +26,6 @@ def test_operadores_aritmeticos():
         TipoToken.SLASH,
         TipoToken.EOF,
     ]
-
 
 def test_delimitadores_e_chaves():
     assert tipos("(){};") == [
@@ -42,7 +37,6 @@ def test_delimitadores_e_chaves():
         TipoToken.EOF,
     ]
 
-
 def test_maior_casamento_do_igual():
     assert tipos("= == ===") == [
         TipoToken.ASSIGN,
@@ -51,7 +45,6 @@ def test_maior_casamento_do_igual():
         TipoToken.ASSIGN,
         TipoToken.EOF,
     ]
-
 
 def test_operadores_relacionais_com_prefixo_comum():
     assert tipos("< <= > >= !=") == [
@@ -63,14 +56,12 @@ def test_operadores_relacionais_com_prefixo_comum():
         TipoToken.EOF,
     ]
 
-
 def test_menor_igual_seguido_de_igual():
     assert tipos("<==") == [
         TipoToken.LESS_EQUAL,
         TipoToken.ASSIGN,
         TipoToken.EOF,
     ]
-
 
 def test_lexema_e_posicao_dos_operadores():
     tokens, _ = AnalisadorLexico(">= ;").analisar_codigo()
@@ -80,13 +71,11 @@ def test_lexema_e_posicao_dos_operadores():
     assert (tokens[1].linha, tokens[1].coluna) == (1, 4)
     assert (tokens[2].linha, tokens[2].coluna) == (1, 5)
 
-
 def test_eof_fica_na_posicao_posterior_ao_ultimo_simbolo():
     tokens, _ = AnalisadorLexico("+\n++").analisar_codigo()
     eof = tokens[-1]
     assert eof.tipo is TipoToken.EOF
     assert (eof.linha, eof.coluna) == (2, 3)
-
 
 def test_espacos_entre_operadores_nao_viram_token():
     assert tipos(" + \t - \n * ") == [

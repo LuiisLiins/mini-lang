@@ -5,7 +5,6 @@ from minilang.analisador_lexico import AnalisadorLexico
 from minilang.analisador_semantico import AnalisadorSemantico
 from minilang.analisador_sintatico import AnalisadorSintatico
 from minilang.gerador_ri import GeradorRI
-from maquina_virtual.erros import ErroExecucao
 from maquina_virtual.maquina_virtual import MaquinaVirtual
 from minilang.gerador_bytecode import GeradorBytecode
 
@@ -23,7 +22,6 @@ from saida_analisador_sintatico import imprimir_ast, imprimir_erro_sintatico
 from saida_gerador_ri import imprimir_ri, imprimir_temporarios
 from saida_gerador_bytecode import imprimir_bytecode, imprimir_mapa_memoria
 from saida_maquina_virtual import imprimir_erro_execucao, imprimir_saida_programa
-
 
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
@@ -84,7 +82,7 @@ def main(argv: list[str]) -> int:
 
     try:
         maquina.executar()
-    except ErroExecucao as erro:
+    except RuntimeError as erro:
         imprimir_saida_programa(maquina)
         imprimir_erro_execucao(erro)
         return 1
@@ -92,7 +90,6 @@ def main(argv: list[str]) -> int:
     imprimir_saida_programa(maquina)
 
     return 0
-
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")

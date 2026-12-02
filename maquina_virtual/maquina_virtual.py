@@ -1,23 +1,17 @@
 from typing import Any
 
-from maquina_virtual.erros import ErroExecucao
 from maquina_virtual.leitor_bytecode import validar_artefato
-
-
-LIMITE_PASSOS = 1_000_000
 
 OPERACOES_INTEIRAS = ("ADD", "SUB", "MUL", "DIV")
 OPERACOES_RELACIONAIS = ("LT", "LE", "GT", "GE")
 OPERACOES_IGUALDADE = ("EQ", "NE")
 OPERACOES_LOGICAS = ("AND", "OR")
 
-
 def tipo_do_valor(valor: Any) -> str:
     #no python bool também é int, por isso o bool vem primeiro
     if isinstance(valor, bool):
         return "bool"
     return "int"
-
 
 def dividir_truncando(esquerda: int, direita: int) -> int:
     #o // do python arredonda pra baixo, aqui tem que truncar em direção a zero
@@ -27,9 +21,8 @@ def dividir_truncando(esquerda: int, direita: int) -> int:
         return -quociente
     return quociente
 
-
 class MaquinaVirtual:
-    def __init__(self, artefato: dict[str, Any], limite_passos: int = LIMITE_PASSOS) -> None:
+    def __init__(self, artefato: dict[str, Any], limite_passos: int = 1_000_000) -> None:
         validar_artefato(artefato)
         self.instrucoes: list[dict[str, Any]] = artefato["instrucoes"]
         self.tipos_memoria: list[str] = artefato["tipos_memoria"]
@@ -196,5 +189,8 @@ class MaquinaVirtual:
         if not 0 <= posicao < len(self.memoria):
             raise self.erro(f"posição de memória inválida ({posicao}).")
 
-    def erro(self, causa: str) -> ErroExecucao:
-        return ErroExecucao(causa, self.mapa_origem.get(str(self.pc)))
+    def erro(self, causa: str) -> RuntimeError:
+        origem = self.mapa_origem.get(str(self.pc))
+        if origem:
+            return RuntimeError(f"{origem[0]}:{origem[1]}: erro de execução: {causa}")
+        return RuntimeError(f"erro de execução: {causa}")

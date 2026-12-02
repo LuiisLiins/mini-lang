@@ -3,11 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-
 @dataclass(frozen=True)
 class Programa:
     declaracoes: list[Any] = field(default_factory=list)
-
 
 @dataclass(frozen=True)
 class Declaracao:
@@ -16,7 +14,6 @@ class Declaracao:
     linha: int = 0
     coluna: int = 0
 
-
 @dataclass(frozen=True)
 class Atribuicao:
     nome: str
@@ -24,13 +21,11 @@ class Atribuicao:
     linha: int = 0
     coluna: int = 0
 
-
 @dataclass(frozen=True)
 class Saida:
     expressao: Any
     linha: int = 0
     coluna: int = 0
-
 
 @dataclass(frozen=True)
 class Variavel:
@@ -38,20 +33,17 @@ class Variavel:
     linha: int = 0
     coluna: int = 0
 
-
 @dataclass(frozen=True)
 class Inteiro:
     valor: int
     linha: int = 0
     coluna: int = 0
 
-
 @dataclass(frozen=True)
 class Booleano:
     valor: bool
     linha: int = 0
     coluna: int = 0
-
 
 @dataclass(frozen=True)
 class Binaria:
@@ -61,13 +53,11 @@ class Binaria:
     linha: int = 0
     coluna: int = 0
 
-
 @dataclass(frozen=True)
 class Bloco:
     instrucoes: list[Any] = field(default_factory=list)
     linha: int = 0
     coluna: int = 0
-
 
 @dataclass(frozen=True)
 class Se:
@@ -76,7 +66,6 @@ class Se:
     senao: Any | None = None
     linha: int = 0
     coluna: int = 0
-
 
 @dataclass(frozen=True)
 class Enquanto:

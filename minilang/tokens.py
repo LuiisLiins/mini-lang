@@ -32,7 +32,6 @@ class TipoToken(Enum):
     RBRACE = "RBRACE"
     EOF = "EOF"
 
-
 PALAVRAS_RESERVADAS = {
     "int": TipoToken.KW_INT,
     "bool": TipoToken.KW_BOOL,
@@ -50,7 +49,6 @@ PALAVRAS_RESERVADAS = {
     "or": TipoToken.KW_OR,
 }
 
-
 SIMBOLOS_SIMPLES = {
     "+": TipoToken.PLUS,
     "-": TipoToken.MINUS,
@@ -66,14 +64,12 @@ SIMBOLOS_SIMPLES = {
     ";": TipoToken.SEMICOLON,
 }
 
-
 SIMBOLOS_DUPLOS = {
     "==": TipoToken.EQUAL_EQUAL,
     "!=": TipoToken.BANG_EQUAL,
     "<=": TipoToken.LESS_EQUAL,
     ">=": TipoToken.GREATER_EQUAL,
 }
-
 
 @dataclass(frozen=True)
 class Token:

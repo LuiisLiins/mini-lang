@@ -6,7 +6,6 @@ from minilang.analisador_sintatico import AnalisadorSintatico
 from minilang.gerador_bytecode import GeradorBytecode
 from minilang.gerador_ri import GeradorRI
 
-
 def compilar(fonte: str) -> tuple[GeradorBytecode | None, list[str]]:
     tokens, erros_lexicos = AnalisadorLexico(fonte).analisar_codigo()
     if erros_lexicos:
@@ -29,7 +28,6 @@ def compilar(fonte: str) -> tuple[GeradorBytecode | None, list[str]]:
     gerador_bytecode.gerar_codigo()
 
     return gerador_bytecode, []
-
 
 def main(argv: list[str]) -> int:
     if len(argv) != 4 or argv[2] != "-o":
@@ -58,7 +56,6 @@ def main(argv: list[str]) -> int:
     print(f"bytecode salvo em {caminho_saida}")
 
     return 0
-
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
