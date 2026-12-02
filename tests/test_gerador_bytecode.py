@@ -1,21 +1,21 @@
 import json
 
-from minilang.analisador_lexico import AnalisadorLexico
-from minilang.analisador_semantico import AnalisadorSemantico
-from minilang.analisador_sintatico import AnalisadorSintatico
-from minilang.gerador_bytecode import GeradorBytecode
-from minilang.gerador_ri import GeradorRI
+from analisador_lexico.analisador_lexico import AnalisadorLexico
+from analisador_semantico.analisador_semantico import AnalisadorSemantico
+from analisador_sintatico.analisador_sintatico import AnalisadorSintatico
+from gerador_bytecode.gerador_bytecode import GeradorBytecode
+from gerador_ri.gerador_ri import GeradorRI
 
 def gerar(fonte: str) -> GeradorBytecode:
-    tokens, erros = AnalisadorLexico(fonte).analisar_codigo()
+    tokens, erros = AnalisadorLexico(fonte).analisar()
     assert not erros
-    programa = AnalisadorSintatico(tokens).analisar_codigo()
+    programa = AnalisadorSintatico(tokens).analisar()
     analisador = AnalisadorSemantico()
-    analisador.analisar_codigo(programa)
+    analisador.analisar(programa)
     gerador_ri = GeradorRI(analisador)
-    gerador_ri.gerar_codigo(programa)
+    gerador_ri.gerar(programa)
     gerador = GeradorBytecode(gerador_ri)
-    gerador.gerar_codigo()
+    gerador.gerar()
     return gerador
 
 def texto(fonte: str) -> list[str]:

@@ -1,6 +1,6 @@
-from minilang.gerador_bytecode import GeradorBytecode
+from gerador_bytecode.gerador_bytecode import GeradorBytecode
 
-def imprimir_mapa_memoria(gerador: GeradorBytecode) -> None:
+def imprimirMapaMemoria(gerador: GeradorBytecode) -> None:
     print("\n" + "=" * 60)
     print("6. MAPEAMENTO DE MEMÓRIA")
     print("=" * 60)
@@ -11,7 +11,7 @@ def imprimir_mapa_memoria(gerador: GeradorBytecode) -> None:
     for operando, posicao in gerador.posicoes.items():
         print(f"  [{posicao}] {str(operando):<6} | {operando.tipo.value}")
 
-def imprimir_bytecode(gerador: GeradorBytecode) -> None:
+def imprimirBytecode(gerador: GeradorBytecode) -> None:
     print("\n" + "=" * 60)
     print("7. BYTECODE")
     print("=" * 60)

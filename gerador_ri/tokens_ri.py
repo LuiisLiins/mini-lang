@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Any
 
-from minilang.analisador_semantico import Simbolo, Tipo
+from analisador_semantico.analisador_semantico import Simbolo, Tipo
 
 @dataclass(frozen=True)
 class Constante:

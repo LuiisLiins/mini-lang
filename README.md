@@ -13,7 +13,7 @@ Implementação de um parser descendente recursivo para a MiniLang, construído 
 ## 2. Execução
 
 ```powershell
-python main.py examples/programa.min
+python main.py codigo_fonte/programa.min
 ```
 
 A saída do programa agora executa duas fases:
@@ -32,22 +32,22 @@ São **102 testes** automatizados cobrindo tanto as regras do Analisador Léxico
 
 | Arquivo | Responsabilidade |
 | :--- | :--- |
-| `minilang/analisador_sintatico.py` | Classe `AnalisadorSintatico`: implementa a descida recursiva (expressões e comandos). |
-| `minilang/tokens_ast.py` | Estruturas de dados (DataClasses) que formam os nós da AST (`Programa`, `Binaria`, `Atribuicao`, etc). |
-| `minilang/tokens.py` | `TipoToken` (24 tipos), `Token` e a tabela `PALAVRAS_RESERVADAS`. |
-| `minilang/alfabeto.py` | Definição manual do alfabeto. |
-| `minilang/analisador_lexico.py` | Classe `AnalisadorLexico`: estado da varredura e operações léxicas. Os erros léxicos são textos com linha, coluna e símbolo inválido. |
-| `saida_analisador_lexico.py` | Impressão do código-fonte, dos tokens e dos erros léxicos. |
-| `saida_analisador_sintatico.py` | Impressão da AST e do erro sintático. |
-| `saida_analisador_semantico.py` | Impressão das tabelas de símbolos, da AST anotada e dos diagnósticos semânticos. |
-| `minilang/gerador_ri.py` | Classe `GeradorRI`: gera a representação intermediária a partir da AST anotada. |
-| `minilang/tokens_ri.py` | Classes das instruções e dos operandos da representação intermediária. |
-| `saida_gerador_ri.py` | Impressão da representação intermediária e dos temporários. |
+| `analisador_sintatico/analisador_sintatico.py` | Classe `AnalisadorSintatico`: implementa a descida recursiva (expressões e comandos). |
+| `analisador_sintatico/tokens_ast.py` | Estruturas de dados (DataClasses) que formam os nós da AST (`Programa`, `Binaria`, `Atribuicao`, etc). |
+| `analisador_lexico/tokens.py` | `TipoToken` (24 tipos), `Token` e a tabela `PALAVRAS_RESERVADAS`. |
+| `analisador_lexico/alfabeto.py` | Definição manual do alfabeto. |
+| `analisador_lexico/analisador_lexico.py` | Classe `AnalisadorLexico`: estado da varredura e operações léxicas. Os erros léxicos são textos com linha, coluna e símbolo inválido. |
+| `analisador_lexico/saida_analisador_lexico.py` | Impressão do código-fonte, dos tokens e dos erros léxicos. |
+| `analisador_sintatico/saida_analisador_sintatico.py` | Impressão da AST e do erro sintático. |
+| `analisador_semantico/saida_analisador_semantico.py` | Impressão das tabelas de símbolos, da AST anotada e dos diagnósticos semânticos. |
+| `gerador_ri/gerador_ri.py` | Classe `GeradorRI`: gera a representação intermediária a partir da AST anotada. |
+| `gerador_ri/tokens_ri.py` | Classes das instruções e dos operandos da representação intermediária. |
+| `gerador_ri/saida_gerador_ri.py` | Impressão da representação intermediária e dos temporários. |
 | `main.py` | Leitura do arquivo e ponto de entrada da compilação. |
 
 ### Decisões centrais do Parser (Trabalho 02):
 
-*   **Descida Recursiva:** As regras da gramática foram mapeadas diretamente para métodos estruturais: `analisar_codigo()`, `lista_itens()`, `ler_proximo_item()`, `atribuicao()`, `declaracao()` e `saida()`.
+*   **Descida Recursiva:** As regras da gramática foram mapeadas diretamente para métodos estruturais: `analisar()`, `lerListaItens()`, `lerItem()`, `lerAtribuicao()`, `lerDeclaracao()` e `lerPrint()`.
 *   **Precedência e Associatividade (Etapa 1):** Tratadas através do encadeamento de chamadas `expressao()` (Somas/Subtrações) -> `termo()` (Multiplicações/Divisões) -> `fator()` (Agrupamentos e Literais). O uso de laços `while` no parser garante a associatividade à esquerda, agrupando `10 - 3 - 2` corretamente como `(10 - 3) - 2`.
 *   **Diagnóstico Fail-Fast (Etapa 3):** O parser aborta a execução no primeiro erro sintático detectado. O erro é lançado como `SyntaxError`, com o token atual na mensagem, informando exatamente onde o código quebrou.
 

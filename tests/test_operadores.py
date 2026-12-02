@@ -1,12 +1,12 @@
-from minilang.analisador_lexico import AnalisadorLexico
-from minilang.tokens import TipoToken
+from analisador_lexico.analisador_lexico import AnalisadorLexico
+from analisador_lexico.tokens import TipoToken
 
 def tipos(fonte):
-    tokens, _ = AnalisadorLexico(fonte).analisar_codigo()
+    tokens, _ = AnalisadorLexico(fonte).analisar()
     return [token.tipo for token in tokens]
 
 def test_entrada_vazia_produz_apenas_eof():
-    tokens, diagnosticos = AnalisadorLexico("").analisar_codigo()
+    tokens, diagnosticos = AnalisadorLexico("").analisar()
     assert len(tokens) == 1
     assert tokens[0].tipo is TipoToken.EOF
     assert tokens[0].lexema == ""
@@ -14,7 +14,7 @@ def test_entrada_vazia_produz_apenas_eof():
     assert diagnosticos == []
 
 def test_somente_espacos_produz_apenas_eof():
-    tokens, diagnosticos = AnalisadorLexico("   \t \n  ").analisar_codigo()
+    tokens, diagnosticos = AnalisadorLexico("   \t \n  ").analisar()
     assert [token.tipo for token in tokens] == [TipoToken.EOF]
     assert diagnosticos == []
 
@@ -64,7 +64,7 @@ def test_menor_igual_seguido_de_igual():
     ]
 
 def test_lexema_e_posicao_dos_operadores():
-    tokens, _ = AnalisadorLexico(">= ;").analisar_codigo()
+    tokens, _ = AnalisadorLexico(">= ;").analisar()
     assert tokens[0].lexema == ">="
     assert (tokens[0].linha, tokens[0].coluna) == (1, 1)
     assert tokens[1].lexema == ";"
@@ -72,7 +72,7 @@ def test_lexema_e_posicao_dos_operadores():
     assert (tokens[2].linha, tokens[2].coluna) == (1, 5)
 
 def test_eof_fica_na_posicao_posterior_ao_ultimo_simbolo():
-    tokens, _ = AnalisadorLexico("+\n++").analisar_codigo()
+    tokens, _ = AnalisadorLexico("+\n++").analisar()
     eof = tokens[-1]
     assert eof.tipo is TipoToken.EOF
     assert (eof.linha, eof.coluna) == (2, 3)

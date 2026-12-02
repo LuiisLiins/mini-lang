@@ -1,19 +1,19 @@
 import pytest
 
-from minilang.analisador_lexico import AnalisadorLexico
-from minilang.analisador_semantico import AnalisadorSemantico
-from minilang.analisador_sintatico import AnalisadorSintatico
-from minilang.gerador_ri import GeradorRI
-from minilang.tokens_ri import Rotulo
+from analisador_lexico.analisador_lexico import AnalisadorLexico
+from analisador_semantico.analisador_semantico import AnalisadorSemantico
+from analisador_sintatico.analisador_sintatico import AnalisadorSintatico
+from gerador_ri.gerador_ri import GeradorRI
+from gerador_ri.tokens_ri import Rotulo
 
 def gerar(fonte: str) -> GeradorRI:
-    tokens, erros = AnalisadorLexico(fonte).analisar_codigo()
+    tokens, erros = AnalisadorLexico(fonte).analisar()
     assert not erros
-    programa = AnalisadorSintatico(tokens).analisar_codigo()
+    programa = AnalisadorSintatico(tokens).analisar()
     analisador = AnalisadorSemantico()
-    analisador.analisar_codigo(programa)
+    analisador.analisar(programa)
     gerador = GeradorRI(analisador)
-    gerador.gerar_codigo(programa)
+    gerador.gerar(programa)
     return gerador
 
 def texto(fonte: str) -> list[str]:
@@ -100,9 +100,9 @@ def test_instrucoes_guardam_posicao_de_origem():
     assert (divisao.linha, divisao.coluna) == (1, 9)
 
 def test_erro_semantico_bloqueia_geracao():
-    tokens, _ = AnalisadorLexico("print(y);").analisar_codigo()
-    programa = AnalisadorSintatico(tokens).analisar_codigo()
+    tokens, _ = AnalisadorLexico("print(y);").analisar()
+    programa = AnalisadorSintatico(tokens).analisar()
     analisador = AnalisadorSemantico()
-    analisador.analisar_codigo(programa)
+    analisador.analisar(programa)
     with pytest.raises(ValueError):
-        GeradorRI(analisador).gerar_codigo(programa)
+        GeradorRI(analisador).gerar(programa)

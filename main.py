@@ -1,27 +1,27 @@
 import json
 import sys
 
-from minilang.analisador_lexico import AnalisadorLexico
-from minilang.analisador_semantico import AnalisadorSemantico
-from minilang.analisador_sintatico import AnalisadorSintatico
-from minilang.gerador_ri import GeradorRI
+from analisador_lexico.analisador_lexico import AnalisadorLexico
+from analisador_semantico.analisador_semantico import AnalisadorSemantico
+from analisador_sintatico.analisador_sintatico import AnalisadorSintatico
+from gerador_ri.gerador_ri import GeradorRI
 from maquina_virtual.maquina_virtual import MaquinaVirtual
-from minilang.gerador_bytecode import GeradorBytecode
+from gerador_bytecode.gerador_bytecode import GeradorBytecode
 
-from saida_analisador_lexico import (
-    imprimir_codigo_fonte,
-    imprimir_erros_lexicos,
-    imprimir_tokens,
+from analisador_lexico.saida_analisador_lexico import (
+    imprimirCodigoFonte,
+    imprimirErrosLexicos,
+    imprimirTokens,
 )
-from saida_analisador_semantico import (
-    imprimir_ast_anotada,
-    imprimir_erros_semanticos,
-    imprimir_tabelas_simbolos,
+from analisador_semantico.saida_analisador_semantico import (
+    imprimirAstAnotada,
+    imprimirErrosSemanticos,
+    imprimirTabelasSimbolos,
 )
-from saida_analisador_sintatico import imprimir_ast, imprimir_erro_sintatico
-from saida_gerador_ri import imprimir_ri, imprimir_temporarios
-from saida_gerador_bytecode import imprimir_bytecode, imprimir_mapa_memoria
-from saida_maquina_virtual import imprimir_erro_execucao, imprimir_saida_programa
+from analisador_sintatico.saida_analisador_sintatico import imprimirAst, imprimirErroSintatico
+from gerador_ri.saida_gerador_ri import imprimirRI, imprimirTemporarios
+from gerador_bytecode.saida_gerador_bytecode import imprimirBytecode, imprimirMapaMemoria
+from maquina_virtual.saida_maquina_virtual import imprimirErroExecucao, imprimirSaidaPrograma
 
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
@@ -37,44 +37,44 @@ def main(argv: list[str]) -> int:
         print(f"não foi possível ler {caminho}: {erro}", file=sys.stderr)
         return 2
 
-    tokens, erros_lexicos = AnalisadorLexico(fonte).analisar_codigo()
+    tokens, erros_lexicos = AnalisadorLexico(fonte).analisar()
 
-    imprimir_codigo_fonte(fonte)
-    imprimir_tokens(tokens)
+    imprimirCodigoFonte(fonte)
+    imprimirTokens(tokens)
 
     if erros_lexicos:
-        imprimir_erros_lexicos(erros_lexicos)
+        imprimirErrosLexicos(erros_lexicos)
         return 1
 
     try:
-        programa = AnalisadorSintatico(tokens).analisar_codigo()
+        programa = AnalisadorSintatico(tokens).analisar()
     except SyntaxError as erro:
-        imprimir_erro_sintatico(erro)
+        imprimirErroSintatico(erro)
         return 1
 
-    imprimir_ast(programa)
+    imprimirAst(programa)
 
     analisador = AnalisadorSemantico()
-    analisador.analisar_codigo(programa)
+    analisador.analisar(programa)
 
-    imprimir_tabelas_simbolos(analisador)
-    imprimir_ast_anotada(programa, analisador)
-    imprimir_erros_semanticos(analisador)
+    imprimirTabelasSimbolos(analisador)
+    imprimirAstAnotada(programa, analisador)
+    imprimirErrosSemanticos(analisador)
 
     if analisador.erros:
         return 1
 
     gerador = GeradorRI(analisador)
-    gerador.gerar_codigo(programa)
+    gerador.gerar(programa)
 
-    imprimir_ri(gerador)
-    imprimir_temporarios(gerador)
+    imprimirRI(gerador)
+    imprimirTemporarios(gerador)
 
     gerador_bytecode = GeradorBytecode(gerador)
-    gerador_bytecode.gerar_codigo()
+    gerador_bytecode.gerar()
 
-    imprimir_mapa_memoria(gerador_bytecode)
-    imprimir_bytecode(gerador_bytecode)
+    imprimirMapaMemoria(gerador_bytecode)
+    imprimirBytecode(gerador_bytecode)
 
     #a vm recebe só o artefato serializado desta compilação
     artefato = json.loads(gerador_bytecode.serializar())
@@ -83,11 +83,11 @@ def main(argv: list[str]) -> int:
     try:
         maquina.executar()
     except RuntimeError as erro:
-        imprimir_saida_programa(maquina)
-        imprimir_erro_execucao(erro)
+        imprimirSaidaPrograma(maquina)
+        imprimirErroExecucao(erro)
         return 1
 
-    imprimir_saida_programa(maquina)
+    imprimirSaidaPrograma(maquina)
 
     return 0
 

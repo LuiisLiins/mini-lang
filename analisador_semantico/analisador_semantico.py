@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-from minilang.tokens_ast import (
+from analisador_sintatico.tokens_ast import (
     Atribuicao,
     Binaria,
     Bloco,
@@ -58,6 +58,7 @@ class TabelaSimbolos:
     def resolver(self, nome: str) -> Simbolo | None:
         tabela = self
 
+        #procura do escopo atual até o global e para no primeiro que achar
         while tabela is not None:
             if nome in tabela.simbolos:
                 return tabela.simbolos[nome]
@@ -74,29 +75,29 @@ class AnalisadorSemantico:
         self.tipos: dict[int, Tipo] = {}
         self.erros: list[str] = []
 
-    def analisar_codigo(self, programa: Programa) -> None:
+    def analisar(self, programa: Programa) -> None:
         for item in programa.declaracoes:
-            self.ler_proximo_item(item)
+            self.analisarItem(item)
 
-    def ler_proximo_item(self, no: Any) -> Tipo | None:
+    def analisarItem(self, no: Any) -> Tipo | None:
         tipo = None
 
         if isinstance(no, Declaracao):
-            tipo = self.declaracao(no)
+            tipo = self.analisarDeclaracao(no)
         elif isinstance(no, Atribuicao):
-            tipo = self.atribuicao(no)
+            tipo = self.analisarAtribuicao(no)
         elif isinstance(no, Saida):
-            tipo = self.ler_proximo_item(no.expressao)
+            tipo = self.analisarItem(no.expressao)
         elif isinstance(no, Bloco):
-            self.bloco(no)
+            self.analisarBloco(no)
         elif isinstance(no, Se):
-            self.comando_se(no)
+            self.analisarIf(no)
         elif isinstance(no, Enquanto):
-            self.comando_enquanto(no)
+            self.analisarWhile(no)
         elif isinstance(no, Binaria):
-            tipo = self.operacao_binaria(no)
+            tipo = self.analisarOperacao(no)
         elif isinstance(no, Variavel):
-            tipo = self.variavel(no)
+            tipo = self.analisarVariavel(no)
         elif isinstance(no, Inteiro):
             tipo = Tipo.INT
         elif isinstance(no, Booleano):
@@ -107,12 +108,13 @@ class AnalisadorSemantico:
 
         return tipo
 
-    def declaracao(self, no: Declaracao) -> Tipo:
+    def analisarDeclaracao(self, no: Declaracao) -> Tipo:
+        #redeclaração só conta se for no mesmo escopo
         existente = self.escopo_atual.simbolos.get(no.nome)
 
         if existente is not None:
             self.vinculos[id(no)] = None
-            self.adicionar_erro(
+            self.registrarErro(
                 no,
                 f"redeclaração de '{no.nome}' neste escopo (já declarado em {existente.origem}).",
             )
@@ -132,15 +134,16 @@ class AnalisadorSemantico:
 
         return simbolo.tipo
 
-    def atribuicao(self, no: Atribuicao) -> Tipo:
-        tipo_destino = self.variavel(no)
-        tipo_valor = self.ler_proximo_item(no.valor)
+    def analisarAtribuicao(self, no: Atribuicao) -> Tipo:
+        tipo_destino = self.analisarVariavel(no)
+        tipo_valor = self.analisarItem(no.valor)
 
+        #se já deu erro antes não reclama de novo
         if Tipo.ERRO in (tipo_destino, tipo_valor):
             return Tipo.ERRO
 
         if tipo_destino != tipo_valor:
-            self.adicionar_erro(
+            self.registrarErro(
                 no,
                 f"atribuição incompatível para '{no.nome}': "
                 f"esperado '{tipo_destino.value}', encontrado '{tipo_valor.value}'.",
@@ -149,51 +152,54 @@ class AnalisadorSemantico:
 
         return tipo_destino
 
-    def variavel(self, no: Variavel | Atribuicao) -> Tipo:
+    def analisarVariavel(self, no: Variavel | Atribuicao) -> Tipo:
         simbolo = self.escopo_atual.resolver(no.nome)
         self.vinculos[id(no)] = simbolo
 
         if simbolo is None:
-            self.adicionar_erro(no, f"identificador '{no.nome}' não declarado neste ponto.")
+            self.registrarErro(no, f"identificador '{no.nome}' não declarado neste ponto.")
             return Tipo.ERRO
 
         return simbolo.tipo
 
-    def bloco(self, no: Bloco) -> None:
+    def analisarBloco(self, no: Bloco) -> None:
         escopo_anterior = self.escopo_atual
         nome_escopo = f"{len(self.todas_tabelas)}. bloco"
+        #bloco novo ganha uma tabela que aponta pra de fora
         self.escopo_atual = TabelaSimbolos(nome_escopo, pai=escopo_anterior)
         self.todas_tabelas.append(self.escopo_atual)
 
         for item in no.instrucoes:
-            self.ler_proximo_item(item)
+            self.analisarItem(item)
 
+        #sai do bloco e volta a enxergar só o escopo de fora
         self.escopo_atual = escopo_anterior
 
-    def comando_se(self, no: Se) -> None:
-        self.condicao(no, "if")
-        self.ler_proximo_item(no.entao)
+    def analisarIf(self, no: Se) -> None:
+        self.checarCondicao(no, "if")
+        self.analisarItem(no.entao)
 
         if no.senao is not None:
-            self.ler_proximo_item(no.senao)
+            self.analisarItem(no.senao)
 
-    def comando_enquanto(self, no: Enquanto) -> None:
-        self.condicao(no, "while")
-        self.ler_proximo_item(no.corpo)
+    def analisarWhile(self, no: Enquanto) -> None:
+        self.checarCondicao(no, "while")
+        self.analisarItem(no.corpo)
 
-    def condicao(self, no: Se | Enquanto, comando: str) -> None:
-        tipo = self.ler_proximo_item(no.condicao)
+    def checarCondicao(self, no: Se | Enquanto, comando: str) -> None:
+        tipo = self.analisarItem(no.condicao)
 
         if tipo not in (Tipo.BOOL, Tipo.ERRO):
-            self.adicionar_erro(
+            self.registrarErro(
                 no,
                 f"condição do '{comando}' deve ser 'bool', mas foi encontrado '{tipo.value}'.",
             )
 
-    def operacao_binaria(self, no: Binaria) -> Tipo:
-        esquerda = self.ler_proximo_item(no.esquerda)
-        direita = self.ler_proximo_item(no.direita)
+    def analisarOperacao(self, no: Binaria) -> Tipo:
+        esquerda = self.analisarItem(no.esquerda)
+        direita = self.analisarItem(no.direita)
 
+        #se já deu erro antes não reclama de novo
         if Tipo.ERRO in (esquerda, direita):
             return Tipo.ERRO
 
@@ -207,12 +213,12 @@ class AnalisadorSemantico:
                 return resultado
             exigido = f"esperado '{operando.value}' e '{operando.value}'"
 
-        self.adicionar_erro(
+        self.registrarErro(
             no,
             f"operandos incompatíveis para '{no.operador}': {exigido}, "
             f"encontrado '{esquerda.value}' e '{direita.value}'.",
         )
         return Tipo.ERRO
 
-    def adicionar_erro(self, no: Any, causa: str) -> None:
+    def registrarErro(self, no: Any, causa: str) -> None:
         self.erros.append(f"{no.linha}:{no.coluna}: {causa}")

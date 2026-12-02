@@ -1,7 +1,7 @@
-from minilang.gerador_ri import GeradorRI
-from minilang.tokens_ri import Rotulo
+from gerador_ri.gerador_ri import GeradorRI
+from gerador_ri.tokens_ri import Rotulo
 
-def imprimir_ri(gerador: GeradorRI) -> None:
+def imprimirRI(gerador: GeradorRI) -> None:
     print("\n" + "=" * 60)
     print("4. REPRESENTAÇÃO INTERMEDIÁRIA")
     print("=" * 60)
@@ -13,7 +13,7 @@ def imprimir_ri(gerador: GeradorRI) -> None:
         recuo = "" if isinstance(instrucao, Rotulo) else "    "
         print(f"  {recuo}{instrucao}")
 
-def imprimir_temporarios(gerador: GeradorRI) -> None:
+def imprimirTemporarios(gerador: GeradorRI) -> None:
     print("\n" + "=" * 60)
     print("5. TEMPORÁRIOS")
     print("=" * 60)

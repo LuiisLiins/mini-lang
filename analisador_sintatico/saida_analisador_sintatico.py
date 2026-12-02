@@ -1,6 +1,6 @@
 from typing import Any
 
-from minilang.tokens_ast import (
+from analisador_sintatico.tokens_ast import (
     Atribuicao,
     Binaria,
     Bloco,
@@ -14,7 +14,7 @@ from minilang.tokens_ast import (
     Variavel,
 )
 
-def filhos_de(no: Any) -> list:
+def filhosDoNo(no: Any) -> list:
     if isinstance(no, Programa):
         return no.declaracoes
     elif isinstance(no, Atribuicao):
@@ -32,7 +32,7 @@ def filhos_de(no: Any) -> list:
     else:
         return []
 
-def descrever_no(no: Any) -> str:
+def descreverNo(no: Any) -> str:
     if isinstance(no, Declaracao):
         return f"Declaracao (tipo {no.tipo}, nome {no.nome})"
     elif isinstance(no, Atribuicao):
@@ -48,19 +48,19 @@ def descrever_no(no: Any) -> str:
     else:
         return type(no).__name__
 
-def imprimir_arvore(no: Any, descrever, prefixo: str = "") -> None:
-    filhos = filhos_de(no)
+def imprimirArvore(no: Any, descrever, prefixo: str = "") -> None:
+    filhos = filhosDoNo(no)
 
     for indice, filho in enumerate(filhos):
         eh_ultimo = indice == len(filhos) - 1
         print(f"{prefixo}{'└─ ' if eh_ultimo else '├─ '}{descrever(filho)}")
-        imprimir_arvore(filho, descrever, prefixo + ("   " if eh_ultimo else "│  "))
+        imprimirArvore(filho, descrever, prefixo + ("   " if eh_ultimo else "│  "))
 
-def imprimir_ast(programa: Programa) -> None:
+def imprimirAst(programa: Programa) -> None:
     print("\nAST")
     print("Programa")
-    imprimir_arvore(programa, descrever_no)
+    imprimirArvore(programa, descreverNo)
 
-def imprimir_erro_sintatico(erro: SyntaxError) -> None:
+def imprimirErroSintatico(erro: SyntaxError) -> None:
     print("\nERRO SINTÁTICO:\n")
     print(erro)

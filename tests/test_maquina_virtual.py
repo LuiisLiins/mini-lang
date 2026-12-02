@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from maquina_virtual.leitor_bytecode import ler_arquivo
-from maquina_virtual.maquina_virtual import MaquinaVirtual, dividir_truncando
+from maquina_virtual.leitor_bytecode import lerArquivo
+from maquina_virtual.maquina_virtual import MaquinaVirtual, dividirTruncando
 
 def artefato(instrucoes, tipos_memoria=None, mapa_origem=None):
     return {
@@ -89,8 +89,8 @@ def test_operacoes_booleanas(opcode, esquerda, direita, esperado):
     ) == [esperado]
 
 def test_divisao_trunca_sem_float():
-    assert dividir_truncando(-7, 2) == -3
-    assert dividir_truncando(2**40 + 1, 2) == 2**39
+    assert dividirTruncando(-7, 2) == -3
+    assert dividirTruncando(2**40 + 1, 2) == 2**39
 
 def test_jmp_false_consome_a_condicao_nos_dois_caminhos():
     for condicao in (True, False):
@@ -208,16 +208,16 @@ def test_leitor_rejeita_versao_desconhecida(tmp_path):
     dados["versao"] = "outra/9"
     caminho.write_text(json.dumps(dados), encoding="utf-8")
     with pytest.raises(RuntimeError, match="versão"):
-        ler_arquivo(str(caminho))
+        lerArquivo(str(caminho))
 
 def test_leitor_rejeita_campo_ausente(tmp_path):
     caminho = tmp_path / "x.bc"
     caminho.write_text(json.dumps({"versao": "minilang-bytecode/1"}), encoding="utf-8")
     with pytest.raises(RuntimeError, match="instrucoes"):
-        ler_arquivo(str(caminho))
+        lerArquivo(str(caminho))
 
 def test_leitor_rejeita_json_invalido(tmp_path):
     caminho = tmp_path / "x.bc"
     caminho.write_text("{ isso não é json", encoding="utf-8")
     with pytest.raises(RuntimeError):
-        ler_arquivo(str(caminho))
+        lerArquivo(str(caminho))

@@ -1,4 +1,4 @@
-from minilang.tokens import PALAVRAS_RESERVADAS, Token, TipoToken
+from analisador_lexico.tokens import PALAVRAS_RESERVADAS, Token, TipoToken
 
 def test_existem_24_tipos_de_token():
     assert len(TipoToken) == 24

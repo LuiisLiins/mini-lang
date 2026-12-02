@@ -1,8 +1,8 @@
-from minilang.analisador_lexico import AnalisadorLexico
-from minilang.tokens import TipoToken
+from analisador_lexico.analisador_lexico import AnalisadorLexico
+from analisador_lexico.tokens import TipoToken
 
 def pares(fonte):
-    tokens, _ = AnalisadorLexico(fonte).analisar_codigo()
+    tokens, _ = AnalisadorLexico(fonte).analisar()
     return [(token.tipo, token.lexema) for token in tokens]
 
 def test_palavras_reservadas_do_nucleo_e_da_extensao():
@@ -105,6 +105,6 @@ def test_divisao_entre_identificadores():
     ]
 
 def test_posicao_inicial_do_identificador_e_do_numero():
-    tokens, _ = AnalisadorLexico("  total2 99").analisar_codigo()
+    tokens, _ = AnalisadorLexico("  total2 99").analisar()
     assert (tokens[0].linha, tokens[0].coluna) == (1, 3)
     assert (tokens[1].linha, tokens[1].coluna) == (1, 10)

@@ -1,6 +1,6 @@
 import sys
 
-from maquina_virtual.leitor_bytecode import ler_arquivo
+from maquina_virtual.leitor_bytecode import lerArquivo
 from maquina_virtual.maquina_virtual import MaquinaVirtual
 
 def main(argv: list[str]) -> int:
@@ -9,7 +9,7 @@ def main(argv: list[str]) -> int:
         return 2
 
     try:
-        artefato = ler_arquivo(argv[1])
+        artefato = lerArquivo(argv[1])
     except RuntimeError as erro:
         print(erro, file=sys.stderr)
         return 2

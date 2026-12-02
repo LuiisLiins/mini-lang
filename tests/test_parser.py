@@ -1,11 +1,11 @@
 import pytest
-from minilang.tokens_ast import Atribuicao, Binaria, Declaracao, Inteiro, Programa, Saida, Variavel
-from minilang.analisador_lexico import AnalisadorLexico
-from minilang.analisador_sintatico import AnalisadorSintatico
+from analisador_sintatico.tokens_ast import Atribuicao, Binaria, Declaracao, Inteiro, Programa, Saida, Variavel
+from analisador_lexico.analisador_lexico import AnalisadorLexico
+from analisador_sintatico.analisador_sintatico import AnalisadorSintatico
 
 def analisar(fonte):
-    tokens, _ = AnalisadorLexico(fonte).analisar_codigo()
-    return AnalisadorSintatico(tokens).analisar_codigo()
+    tokens, _ = AnalisadorLexico(fonte).analisar()
+    return AnalisadorSintatico(tokens).analisar()
 
 def test_programa_simples_com_declaracao_atribuicao_e_saida():
     ast = analisar("int x; x = 2 + 3 * 4; print(x);")

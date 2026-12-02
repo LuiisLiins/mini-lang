@@ -1,8 +1,8 @@
 from typing import Any
 
-from minilang.analisador_semantico import AnalisadorSemantico
-from saida_analisador_sintatico import imprimir_arvore
-from minilang.tokens_ast import (
+from analisador_semantico.analisador_semantico import AnalisadorSemantico
+from analisador_sintatico.saida_analisador_sintatico import imprimirArvore
+from analisador_sintatico.tokens_ast import (
     Atribuicao,
     Binaria,
     Booleano,
@@ -12,7 +12,7 @@ from minilang.tokens_ast import (
     Variavel,
 )
 
-def descrever_no_anotado(no: Any, analisador: AnalisadorSemantico) -> str:
+def descreverNoAnotado(no: Any, analisador: AnalisadorSemantico) -> str:
     simbolo = analisador.vinculos.get(id(no))
     vinculo = simbolo.id if simbolo else "ERRO"
     tipo = analisador.tipos.get(id(no))
@@ -35,7 +35,7 @@ def descrever_no_anotado(no: Any, analisador: AnalisadorSemantico) -> str:
     else:
         return type(no).__name__
 
-def imprimir_tabelas_simbolos(analisador: AnalisadorSemantico) -> None:
+def imprimirTabelasSimbolos(analisador: AnalisadorSemantico) -> None:
     print("\n" + "=" * 60)
     print("1. TABELAS DE SÍMBOLOS POR ESCOPO")
     print("=" * 60)
@@ -51,14 +51,14 @@ def imprimir_tabelas_simbolos(analisador: AnalisadorSemantico) -> None:
         for simbolo in tabela.simbolos.values():
             print(f"  {simbolo.id:<8} | {simbolo.nome:<15} | {simbolo.tipo.value:<6} | {simbolo.origem}")
 
-def imprimir_ast_anotada(programa: Programa, analisador: AnalisadorSemantico) -> None:
+def imprimirAstAnotada(programa: Programa, analisador: AnalisadorSemantico) -> None:
     print("\n" + "=" * 60)
     print("2. AST ANOTADA")
     print("=" * 60)
     print("Programa")
-    imprimir_arvore(programa, lambda no: descrever_no_anotado(no, analisador))
+    imprimirArvore(programa, lambda no: descreverNoAnotado(no, analisador))
 
-def imprimir_erros_semanticos(analisador: AnalisadorSemantico) -> None:
+def imprimirErrosSemanticos(analisador: AnalisadorSemantico) -> None:
     print("\n" + "=" * 60)
     print("3. DIAGNÓSTICOS SEMÂNTICOS")
     print("=" * 60)

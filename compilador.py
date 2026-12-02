@@ -1,31 +1,31 @@
 import sys
 
-from minilang.analisador_lexico import AnalisadorLexico
-from minilang.analisador_semantico import AnalisadorSemantico
-from minilang.analisador_sintatico import AnalisadorSintatico
-from minilang.gerador_bytecode import GeradorBytecode
-from minilang.gerador_ri import GeradorRI
+from analisador_lexico.analisador_lexico import AnalisadorLexico
+from analisador_semantico.analisador_semantico import AnalisadorSemantico
+from analisador_sintatico.analisador_sintatico import AnalisadorSintatico
+from gerador_bytecode.gerador_bytecode import GeradorBytecode
+from gerador_ri.gerador_ri import GeradorRI
 
 def compilar(fonte: str) -> tuple[GeradorBytecode | None, list[str]]:
-    tokens, erros_lexicos = AnalisadorLexico(fonte).analisar_codigo()
+    tokens, erros_lexicos = AnalisadorLexico(fonte).analisar()
     if erros_lexicos:
         return None, erros_lexicos
 
     try:
-        programa = AnalisadorSintatico(tokens).analisar_codigo()
+        programa = AnalisadorSintatico(tokens).analisar()
     except SyntaxError as erro:
         return None, [str(erro)]
 
     analisador = AnalisadorSemantico()
-    analisador.analisar_codigo(programa)
+    analisador.analisar(programa)
     if analisador.erros:
         return None, analisador.erros
 
     gerador_ri = GeradorRI(analisador)
-    gerador_ri.gerar_codigo(programa)
+    gerador_ri.gerar(programa)
 
     gerador_bytecode = GeradorBytecode(gerador_ri)
-    gerador_bytecode.gerar_codigo()
+    gerador_bytecode.gerar()
 
     return gerador_bytecode, []
 

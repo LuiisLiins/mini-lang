@@ -1,19 +1,19 @@
 from typing import Any
 
-from maquina_virtual.leitor_bytecode import validar_artefato
+from maquina_virtual.leitor_bytecode import validarArtefato
 
 OPERACOES_INTEIRAS = ("ADD", "SUB", "MUL", "DIV")
 OPERACOES_RELACIONAIS = ("LT", "LE", "GT", "GE")
 OPERACOES_IGUALDADE = ("EQ", "NE")
 OPERACOES_LOGICAS = ("AND", "OR")
 
-def tipo_do_valor(valor: Any) -> str:
+def tipoDoValor(valor: Any) -> str:
     #no python bool também é int, por isso o bool vem primeiro
     if isinstance(valor, bool):
         return "bool"
     return "int"
 
-def dividir_truncando(esquerda: int, direita: int) -> int:
+def dividirTruncando(esquerda: int, direita: int) -> int:
     #o // do python arredonda pra baixo, aqui tem que truncar em direção a zero
     quociente = abs(esquerda) // abs(direita)
 
@@ -23,7 +23,7 @@ def dividir_truncando(esquerda: int, direita: int) -> int:
 
 class MaquinaVirtual:
     def __init__(self, artefato: dict[str, Any], limite_passos: int = 1_000_000) -> None:
-        validar_artefato(artefato)
+        validarArtefato(artefato)
         self.instrucoes: list[dict[str, Any]] = artefato["instrucoes"]
         self.tipos_memoria: list[str] = artefato["tipos_memoria"]
         self.mapa_origem: dict[str, list[int]] = artefato["mapa_origem"]
@@ -43,67 +43,72 @@ class MaquinaVirtual:
 
         while True:
             if not 0 <= self.pc < len(self.instrucoes):
-                raise self.erro(f"pc fora do programa ({self.pc}).")
+                raise self.criarErro(f"pc fora do programa ({self.pc}).")
 
+            #evita travar num laço infinito
             passos += 1
             if passos > self.limite_passos:
-                raise self.erro(f"limite de {self.limite_passos} passos excedido.")
+                raise self.criarErro(f"limite de {self.limite_passos} passos excedido.")
 
             instrucao = self.instrucoes[self.pc]
             if not isinstance(instrucao, dict) or "op" not in instrucao:
-                raise self.erro("instrução inválida.")
+                raise self.criarErro("instrução inválida.")
 
             if instrucao["op"] == "HALT":
                 return self.saida
 
-            self.ler_proxima_instrucao(instrucao)
+            self.executarInstrucao(instrucao)
 
-    def ler_proxima_instrucao(self, instrucao: dict[str, Any]) -> None:
+    def executarInstrucao(self, instrucao: dict[str, Any]) -> None:
         opcode = instrucao["op"]
         proximo_pc = self.pc + 1
 
         if opcode == "PUSH_INT":
-            self.pilha.append(self.argumento(instrucao, "int"))
+            self.pilha.append(self.pegarArgumento(instrucao, "int"))
         elif opcode == "PUSH_BOOL":
-            self.pilha.append(self.argumento(instrucao, "bool"))
+            self.pilha.append(self.pegarArgumento(instrucao, "bool"))
         elif opcode == "LOAD":
-            self.carregar(self.argumento(instrucao, "int"))
+            self.carregarDaMemoria(self.pegarArgumento(instrucao, "int"))
         elif opcode == "STORE":
-            self.armazenar(self.argumento(instrucao, "int"))
+            self.guardarNaMemoria(self.pegarArgumento(instrucao, "int"))
         elif opcode in OPERACOES_INTEIRAS:
-            self.operacao_inteira(opcode)
+            self.fazerContaInteira(opcode)
         elif opcode in OPERACOES_RELACIONAIS:
-            self.operacao_relacional(opcode)
+            self.compararNumeros(opcode)
         elif opcode in OPERACOES_IGUALDADE:
-            self.operacao_igualdade(opcode)
+            self.compararIgualdade(opcode)
         elif opcode in OPERACOES_LOGICAS:
-            self.operacao_logica(opcode)
+            self.fazerOperacaoLogica(opcode)
         elif opcode == "JMP":
-            proximo_pc = self.destino(instrucao)
+            proximo_pc = self.pegarDestino(instrucao)
         elif opcode == "JMP_FALSE":
-            destino = self.destino(instrucao)
+            destino = self.pegarDestino(instrucao)
+            #tira a condição da pilha nos dois casos e só pula se for falsa
             if not self.desempilhar(opcode, "bool"):
                 proximo_pc = destino
         elif opcode == "PRINT":
             self.imprimir()
         else:
-            raise self.erro(f"instrução inválida '{opcode}'.")
+            raise self.criarErro(f"instrução inválida '{opcode}'.")
 
         self.pc = proximo_pc
 
-    def carregar(self, posicao: int) -> None:
-        self.verificar_posicao(posicao)
+    def carregarDaMemoria(self, posicao: int) -> None:
+        self.verificarPosicao(posicao)
 
+        #none quer dizer que ninguém gravou nessa posição ainda
         if self.memoria[posicao] is None:
-            raise self.erro(f"leitura da posição {posicao} antes de ser escrita.")
+            raise self.criarErro(f"leitura da posição {posicao} antes de ser escrita.")
 
         self.pilha.append(self.memoria[posicao])
 
-    def armazenar(self, posicao: int) -> None:
-        self.verificar_posicao(posicao)
+    def guardarNaMemoria(self, posicao: int) -> None:
+        self.verificarPosicao(posicao)
+        #só grava se o valor for do tipo daquela posição
         self.memoria[posicao] = self.desempilhar("STORE", self.tipos_memoria[posicao])
 
-    def operacao_inteira(self, opcode: str) -> None:
+    def fazerContaInteira(self, opcode: str) -> None:
+        #o da direita sai primeiro da pilha
         direita = self.desempilhar(opcode, "int")
         esquerda = self.desempilhar(opcode, "int")
 
@@ -114,11 +119,11 @@ class MaquinaVirtual:
         elif opcode == "MUL":
             self.pilha.append(esquerda * direita)
         elif direita == 0:
-            raise self.erro("divisão por zero.")
+            raise self.criarErro("divisão por zero.")
         else:
-            self.pilha.append(dividir_truncando(esquerda, direita))
+            self.pilha.append(dividirTruncando(esquerda, direita))
 
-    def operacao_relacional(self, opcode: str) -> None:
+    def compararNumeros(self, opcode: str) -> None:
         direita = self.desempilhar(opcode, "int")
         esquerda = self.desempilhar(opcode, "int")
 
@@ -131,16 +136,17 @@ class MaquinaVirtual:
         else:
             self.pilha.append(esquerda >= direita)
 
-    def operacao_igualdade(self, opcode: str) -> None:
+    def compararIgualdade(self, opcode: str) -> None:
         direita = self.desempilhar(opcode)
-        esquerda = self.desempilhar(opcode, tipo_do_valor(direita))
+        #o da esquerda tem que ser do mesmo tipo do da direita
+        esquerda = self.desempilhar(opcode, tipoDoValor(direita))
 
         if opcode == "EQ":
             self.pilha.append(esquerda == direita)
         else:
             self.pilha.append(esquerda != direita)
 
-    def operacao_logica(self, opcode: str) -> None:
+    def fazerOperacaoLogica(self, opcode: str) -> None:
         direita = self.desempilhar(opcode, "bool")
         esquerda = self.desempilhar(opcode, "bool")
 
@@ -153,43 +159,44 @@ class MaquinaVirtual:
         valor = self.desempilhar("PRINT")
 
         if isinstance(valor, bool):
+            #python escreveria True e False então converte na mão
             self.saida.append("true" if valor else "false")
         else:
             self.saida.append(str(valor))
 
     def desempilhar(self, opcode: str, tipo: str | None = None) -> Any:
         if not self.pilha:
-            raise self.erro(f"pilha insuficiente para {opcode}.")
+            raise self.criarErro(f"pilha insuficiente para {opcode}.")
 
         valor = self.pilha.pop()
 
-        if tipo is not None and tipo_do_valor(valor) != tipo:
-            raise self.erro(
+        if tipo is not None and tipoDoValor(valor) != tipo:
+            raise self.criarErro(
                 f"tipos incompatíveis em {opcode}: "
-                f"esperado '{tipo}', encontrado '{tipo_do_valor(valor)}'."
+                f"esperado '{tipo}', encontrado '{tipoDoValor(valor)}'."
             )
 
         return valor
 
-    def argumento(self, instrucao: dict[str, Any], tipo: str) -> Any:
-        if "arg" not in instrucao or tipo_do_valor(instrucao["arg"]) != tipo:
-            raise self.erro(f"instrução inválida: {instrucao['op']} exige argumento '{tipo}'.")
+    def pegarArgumento(self, instrucao: dict[str, Any], tipo: str) -> Any:
+        if "arg" not in instrucao or tipoDoValor(instrucao["arg"]) != tipo:
+            raise self.criarErro(f"instrução inválida: {instrucao['op']} exige argumento '{tipo}'.")
 
         return instrucao["arg"]
 
-    def destino(self, instrucao: dict[str, Any]) -> int:
-        destino = self.argumento(instrucao, "int")
+    def pegarDestino(self, instrucao: dict[str, Any]) -> int:
+        destino = self.pegarArgumento(instrucao, "int")
 
         if not 0 <= destino < len(self.instrucoes):
-            raise self.erro(f"destino de salto inválido ({destino}).")
+            raise self.criarErro(f"destino de salto inválido ({destino}).")
 
         return destino
 
-    def verificar_posicao(self, posicao: int) -> None:
+    def verificarPosicao(self, posicao: int) -> None:
         if not 0 <= posicao < len(self.memoria):
-            raise self.erro(f"posição de memória inválida ({posicao}).")
+            raise self.criarErro(f"posição de memória inválida ({posicao}).")
 
-    def erro(self, causa: str) -> RuntimeError:
+    def criarErro(self, causa: str) -> RuntimeError:
         origem = self.mapa_origem.get(str(self.pc))
         if origem:
             return RuntimeError(f"{origem[0]}:{origem[1]}: erro de execução: {causa}")

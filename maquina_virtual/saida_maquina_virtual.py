@@ -2,7 +2,7 @@ import sys
 
 from maquina_virtual.maquina_virtual import MaquinaVirtual
 
-def imprimir_saida_programa(maquina: MaquinaVirtual) -> None:
+def imprimirSaidaPrograma(maquina: MaquinaVirtual) -> None:
     print("\n" + "=" * 60)
     print("8. SAÍDA DO PROGRAMA")
     print("=" * 60)
@@ -13,5 +13,5 @@ def imprimir_saida_programa(maquina: MaquinaVirtual) -> None:
     for linha in maquina.saida:
         print(linha)
 
-def imprimir_erro_execucao(erro: RuntimeError) -> None:
+def imprimirErroExecucao(erro: RuntimeError) -> None:
     print(f"\nERRO DE EXECUÇÃO: {erro}", file=sys.stderr)

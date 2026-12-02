@@ -1,10 +1,10 @@
 import json
 from typing import Any
 
-from minilang.analisador_semantico import Tipo
-from minilang.gerador_ri import GeradorRI
-from minilang.tokens_bytecode import OPERADORES_BINARIOS, Instrucao
-from minilang.tokens_ri import (
+from analisador_semantico.analisador_semantico import Tipo
+from gerador_ri.gerador_ri import GeradorRI
+from gerador_bytecode.tokens_bytecode import OPERADORES_BINARIOS, Instrucao
+from gerador_ri.tokens_ri import (
     Constante,
     Copia,
     Desvio,
@@ -22,59 +22,60 @@ class GeradorBytecode:
         self.posicoes: dict[Any, int] = {}
         self.tipos_memoria: list[Tipo] = []
 
-    def gerar_codigo(self) -> list[Instrucao]:
+    def gerar(self) -> list[Instrucao]:
         #primeira passagem: gera as instruções e guarda onde cada rótulo caiu
         for registro in self.gerador_ri.instrucoes:
-            self.ler_proximo_registro(registro)
+            self.traduzirRegistro(registro)
 
-        self.adicionar_instrucao("HALT")
+        self.emitir("HALT")
 
         #segunda passagem: troca o nome do rótulo pelo índice
-        self.resolver_saltos()
+        self.resolverSaltos()
 
         return self.instrucoes
 
-    def ler_proximo_registro(self, registro: Any) -> None:
+    def traduzirRegistro(self, registro: Any) -> None:
         if isinstance(registro, Rotulo):
+            #rótulo não vira instrução só marca o índice da próxima
             self.rotulos[registro.nome] = len(self.instrucoes)
         elif isinstance(registro, Copia):
-            self.copia(registro)
+            self.traduzirCopia(registro)
         elif isinstance(registro, OperacaoBinaria):
-            self.operacao_binaria(registro)
+            self.traduzirOperacao(registro)
         elif isinstance(registro, Desvio):
-            self.adicionar_instrucao("JMP", registro.rotulo, registro)
+            self.emitir("JMP", registro.rotulo, registro)
         elif isinstance(registro, DesvioSeFalso):
-            self.desvio_se_falso(registro)
+            self.traduzirDesvioSeFalso(registro)
         elif isinstance(registro, Imprimir):
-            self.imprimir(registro)
+            self.traduzirPrint(registro)
 
-    def copia(self, registro: Copia) -> None:
-        self.carregar(registro.operando, registro)
-        self.adicionar_instrucao("STORE", self.posicao(registro.destino), registro)
+    def traduzirCopia(self, registro: Copia) -> None:
+        self.empilharOperando(registro.operando, registro)
+        self.emitir("STORE", self.posicaoNaMemoria(registro.destino), registro)
 
-    def operacao_binaria(self, registro: OperacaoBinaria) -> None:
-        self.carregar(registro.esquerda, registro)
-        self.carregar(registro.direita, registro)
-        self.adicionar_instrucao(OPERADORES_BINARIOS[registro.operador], None, registro)
-        self.adicionar_instrucao("STORE", self.posicao(registro.destino), registro)
+    def traduzirOperacao(self, registro: OperacaoBinaria) -> None:
+        self.empilharOperando(registro.esquerda, registro)
+        self.empilharOperando(registro.direita, registro)
+        self.emitir(OPERADORES_BINARIOS[registro.operador], None, registro)
+        self.emitir("STORE", self.posicaoNaMemoria(registro.destino), registro)
 
-    def desvio_se_falso(self, registro: DesvioSeFalso) -> None:
-        self.carregar(registro.condicao, registro)
-        self.adicionar_instrucao("JMP_FALSE", registro.rotulo, registro)
+    def traduzirDesvioSeFalso(self, registro: DesvioSeFalso) -> None:
+        self.empilharOperando(registro.condicao, registro)
+        self.emitir("JMP_FALSE", registro.rotulo, registro)
 
-    def imprimir(self, registro: Imprimir) -> None:
-        self.carregar(registro.operando, registro)
-        self.adicionar_instrucao("PRINT", None, registro)
+    def traduzirPrint(self, registro: Imprimir) -> None:
+        self.empilharOperando(registro.operando, registro)
+        self.emitir("PRINT", None, registro)
 
-    def carregar(self, operando: Any, registro: Any) -> None:
+    def empilharOperando(self, operando: Any, registro: Any) -> None:
         if isinstance(operando, Constante) and operando.tipo == Tipo.BOOL:
-            self.adicionar_instrucao("PUSH_BOOL", operando.valor, registro)
+            self.emitir("PUSH_BOOL", operando.valor, registro)
         elif isinstance(operando, Constante):
-            self.adicionar_instrucao("PUSH_INT", operando.valor, registro)
+            self.emitir("PUSH_INT", operando.valor, registro)
         else:
-            self.adicionar_instrucao("LOAD", self.posicao(operando), registro)
+            self.emitir("LOAD", self.posicaoNaMemoria(operando), registro)
 
-    def posicao(self, operando: Any) -> int:
+    def posicaoNaMemoria(self, operando: Any) -> int:
         #cada símbolo e cada temporário ganha sua própria posição na memória
         if operando not in self.posicoes:
             self.posicoes[operando] = len(self.tipos_memoria)
@@ -82,7 +83,7 @@ class GeradorBytecode:
 
         return self.posicoes[operando]
 
-    def resolver_saltos(self) -> None:
+    def resolverSaltos(self) -> None:
         for indice, instrucao in enumerate(self.instrucoes):
             if instrucao.opcode in ("JMP", "JMP_FALSE"):
                 destino = self.rotulos[instrucao.argumento]
@@ -90,7 +91,7 @@ class GeradorBytecode:
                     instrucao.opcode, destino, instrucao.linha, instrucao.coluna
                 )
 
-    def adicionar_instrucao(self, opcode: str, argumento: Any = None, registro: Any = None) -> None:
+    def emitir(self, opcode: str, argumento: Any = None, registro: Any = None) -> None:
         linha = getattr(registro, "linha", 0)
         coluna = getattr(registro, "coluna", 0)
         self.instrucoes.append(Instrucao(opcode, argumento, linha, coluna))
@@ -105,6 +106,7 @@ class GeradorBytecode:
             else:
                 instrucoes.append({"op": instrucao.opcode, "arg": instrucao.argumento})
 
+            #guarda de onde veio a instrução pra mostrar no erro de execução
             if instrucao.linha > 0:
                 mapa_origem[str(indice)] = [instrucao.linha, instrucao.coluna]
 
