@@ -1,0 +1,96 @@
+Código-fonte
+int x;
+x = 2 + 3 * 4;
+print(x);
+
+Sequência de tokens
+KW_INT("int") 1:1 IDENT("x") 1:5 SEMICOLON(";") 1:6
+IDENT("x") 2:1 ASSIGN("=") 2:3 INT_LITERAL("2") 2:5 PLUS("+") 2:7 INT_LITERAL("3") 2:9 STAR("*") 2:11 INT_LITERAL("4") 2:13 SEMICOLON(";") 2:14
+KW_PRINT("print") 3:1 LPAREN("(") 3:6 IDENT("x") 3:7 RPAREN(")") 3:8 SEMICOLON(";") 3:9
+EOF("") 4:1
+
+AST
+Programa
+├─ Declaracao (tipo int, nome x)
+├─ Atribuicao (destino x)
+│  └─ Binaria (+)
+│     ├─ Inteiro (2)
+│     └─ Binaria (*)
+│        ├─ Inteiro (3)
+│        └─ Inteiro (4)
+└─ Saida
+   └─ Variavel (x)
+
+============================================================
+1. TABELAS DE SÍMBOLOS POR ESCOPO
+============================================================
+
+[Escopo 0. global]
+  Símbolo  | Nome            | Tipo   | Origem
+  ---------+-----------------+--------+---------
+  s0       | x               | int    | 1:5
+
+============================================================
+2. AST ANOTADA
+============================================================
+Programa (escopo global)
+├─ Declaracao (x, int, símbolo s0, nome em 1:5)
+├─ Atribuicao (destino x → s0, int, 2:1)
+│  └─ Binaria (+, int, 2:7)
+│     ├─ Inteiro (2, int, 2:5)
+│     └─ Binaria (*, int, 2:11)
+│        ├─ Inteiro (3, int, 2:9)
+│        └─ Inteiro (4, int, 2:13)
+└─ Saida (3:1)
+   └─ Variavel (x → s0, int, 3:7)
+
+============================================================
+3. DIAGNÓSTICOS SEMÂNTICOS
+============================================================
+Nenhum erro semântico encontrado.
+
+============================================================
+4. REPRESENTAÇÃO INTERMEDIÁRIA
+============================================================
+      s0 = 0
+      t1 = 3 * 4
+      t2 = 2 + t1
+      s0 = t2
+      PRINT s0
+
+============================================================
+5. TEMPORÁRIOS
+============================================================
+  t1     | int
+  t2     | int
+
+============================================================
+6. MAPEAMENTO DE MEMÓRIA
+============================================================
+  [0] s0     | int
+  [1] t1     | int
+  [2] t2     | int
+
+============================================================
+7. BYTECODE
+============================================================
+    0  PUSH_INT 0       ; 1:5
+    1  STORE 0          ; 1:5
+    2  PUSH_INT 3       ; 2:11
+    3  PUSH_INT 4       ; 2:11
+    4  MUL              ; 2:11
+    5  STORE 1          ; 2:11
+    6  PUSH_INT 2       ; 2:7
+    7  LOAD 1           ; 2:7
+    8  ADD              ; 2:7
+    9  STORE 2          ; 2:7
+   10  LOAD 2           ; 2:1
+   11  STORE 0          ; 2:1
+   12  LOAD 0           ; 3:1
+   13  PRINT            ; 3:1
+   14  HALT             
+
+============================================================
+8. SAÍDA DO PROGRAMA
+============================================================
+14

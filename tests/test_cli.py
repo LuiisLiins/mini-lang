@@ -76,7 +76,7 @@ Programa
 def test_saida_funciona_com_terminal_sem_utf8():
     ambiente = dict(os.environ, PYTHONIOENCODING="cp1252")
     resultado = subprocess.run(
-        [sys.executable, "main.py", "teste.min"],
+        [sys.executable, "main.py", "codigo_fonte/programa.min"],
         cwd=RAIZ,
         capture_output=True,
         env=ambiente,
@@ -88,8 +88,8 @@ def test_ast_anotada_mostra_o_tipo_da_expressao_atribuida(tmp_path):
     programa = tmp_path / "p.min"
     programa.write_text("int x; x = true;", encoding="utf-8")
     resultado = rodar(str(programa))
-    assert "Atrib(x) -> s0 (int) [expr: bool]" in resultado.stdout
-    assert "Booleano(true): bool" in resultado.stdout
+    assert "Atribuicao (destino x → s0, int, 1:8)" in resultado.stdout
+    assert "Booleano (true, bool, 1:12)" in resultado.stdout
 
 def test_arquivo_que_nao_e_utf8_sai_com_codigo_dois(tmp_path):
     programa = tmp_path / "p.min"

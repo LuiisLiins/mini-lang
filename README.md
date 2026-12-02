@@ -1,63 +1,121 @@
-# Analisador Sintático (Parser) da MiniLang - Trabalho 02
+# Compilador para bytecode e máquina virtual da MiniLang - Trabalho Final
 
-Implementação de um parser descendente recursivo para a MiniLang, construído sobre o analisador léxico prévio. O parser consome a lista de tokens, avalia a gramática da linguagem, constrói uma Árvore Sintática Abstrata (AST) e relata erros sintáticos precisos.
+O compilador lê um programa MiniLang, faz as análises léxica, sintática e semântica, gera a representação intermediária (RI) e traduz a RI para bytecode em JSON. A máquina virtual de pilha lê esse arquivo e executa as instruções sem precisar do código-fonte nem da AST.
 
-## 1. Integrantes
+## 1. Integrantes e contribuições
 
-*Luis Felipi Ildefonco Lins* 1996781
-*Hugo Loiola de Oliveira* 2013653
-*Wallaf Felipe Lyra de Oliveira* 2003058
-*Felipe Sizilio Pelissari de Oliveira* 1990260
-*Bruno Henrique Albertoni Silva* 1988433
+| Integrante | RA | Contribuição |
+| :--- | :--- | :--- |
+| Luis Felipi Ildefonco Lins | 1996781 | Análise semântica e tabela de símbolos |
+| Hugo Loiola de Oliveira | 2013653 | Gerador de RI e gerador de bytecode |
+| Wallaf Felipe Lyra de Oliveira | 2003058 | Máquina virtual e leitor do bytecode |
+| Felipe Sizilio Pelissari de Oliveira | 1990260 | Testes, programas de exemplo e README |
+| Bruno Henrique Albertoni Silva | 1988433 | Analisador léxico e analisador sintático |
 
-## 2. Execução
+## 2. Ambiente e dependências
+
+- Python 3.13 (testado com 3.13.4). Precisa de 3.10 ou mais novo por causa da sintaxe `X | None`.
+- pytest, só para rodar os testes: `pip install pytest`.
+- Nenhuma outra biblioteca. O projeto não usa caminhos absolutos; rode os comandos a partir da pasta do projeto.
+
+## 3. Como usar
+
+Compilar e salvar o bytecode, sem iniciar a VM:
+
+```powershell
+python compilador.py codigo_fonte/programa.min -o codigo_fonte/programa.bc
+```
+
+Executar um bytecode já salvo, sem o compilador nem o fonte:
+
+```powershell
+python vm.py codigo_fonte/programa.bc
+```
+
+Compilar e executar de uma vez, mostrando todas as etapas (código-fonte, tokens, AST, tabelas de símbolos, AST anotada, diagnósticos, RI, temporários, mapa de memória, bytecode e saída do programa):
 
 ```powershell
 python main.py codigo_fonte/programa.min
 ```
 
-A saída do programa agora executa duas fases:
-1. **Fase Léxica:** Se houver símbolos inválidos, exibe os diagnósticos e encerra.
-2. **Fase Sintática:** Se a sintaxe for válida, exibe no terminal a **Árvore Sintática Abstrata (AST)** formatada. Se o código for malformado (ex: `print(2+);`), a execução para imediatamente no primeiro erro e exibe a linha, a coluna e o token inesperado.
+Códigos de saída: 0 quando dá tudo certo, 1 para erro de compilação ou de execução, 2 para uso errado ou arquivo que não dá para ler. Os diagnósticos vão para a saída de erro, separados da saída do programa.
 
-## 3. Testes
+Qualquer erro de compilação bloqueia a geração do bytecode e a execução. O `compilador.py` não grava nada nesse caso, então um `.bc` antigo continua igual, e o `main.py` só executa o bytecode da compilação atual.
+
+## 4. Testes
 
 ```powershell
 python -m pytest
 ```
 
-São **102 testes** automatizados cobrindo tanto as regras do Analisador Léxico quanto as novas regras do Analisador Sintático (Precedência, Associatividade à esquerda e Erros). O `pytest` é a única dependência. Instale com `pip install pytest` se necessário.
+São 228 testes. Eles cobrem cada etapa (léxico, sintático, semântico, RI, bytecode e VM), a integração entre os três comandos, todos os casos públicos da seção G do enunciado (válidos, inválidos e falhas de execução) e os programas da pasta `codigo_fonte`.
 
-## 4. Organização do Projeto
+## 5. Organização do projeto
 
-| Arquivo | Responsabilidade |
+Cada etapa do diagrama do trabalho tem sua pasta. Dentro dela ficam o código da etapa, as estruturas que ela usa e as funções que imprimem o resultado dela.
+
+| Pasta ou arquivo | Conteúdo |
 | :--- | :--- |
-| `analisador_sintatico/analisador_sintatico.py` | Classe `AnalisadorSintatico`: implementa a descida recursiva (expressões e comandos). |
-| `analisador_sintatico/tokens_ast.py` | Estruturas de dados (DataClasses) que formam os nós da AST (`Programa`, `Binaria`, `Atribuicao`, etc). |
-| `analisador_lexico/tokens.py` | `TipoToken` (24 tipos), `Token` e a tabela `PALAVRAS_RESERVADAS`. |
-| `analisador_lexico/alfabeto.py` | Definição manual do alfabeto. |
-| `analisador_lexico/analisador_lexico.py` | Classe `AnalisadorLexico`: estado da varredura e operações léxicas. Os erros léxicos são textos com linha, coluna e símbolo inválido. |
-| `analisador_lexico/saida_analisador_lexico.py` | Impressão do código-fonte, dos tokens e dos erros léxicos. |
-| `analisador_sintatico/saida_analisador_sintatico.py` | Impressão da AST e do erro sintático. |
-| `analisador_semantico/saida_analisador_semantico.py` | Impressão das tabelas de símbolos, da AST anotada e dos diagnósticos semânticos. |
-| `gerador_ri/gerador_ri.py` | Classe `GeradorRI`: gera a representação intermediária a partir da AST anotada. |
-| `gerador_ri/tokens_ri.py` | Classes das instruções e dos operandos da representação intermediária. |
-| `gerador_ri/saida_gerador_ri.py` | Impressão da representação intermediária e dos temporários. |
-| `main.py` | Leitura do arquivo e ponto de entrada da compilação. |
+| `analisador_lexico/` | `analisador_lexico.py` (varredura manual), `alfabeto.py`, `tokens.py` (28 tipos de token e palavras reservadas) e a impressão dos tokens. |
+| `analisador_sintatico/` | `analisador_sintatico.py` (descida recursiva), `tokens_ast.py` (nós da AST) e a impressão da AST. |
+| `analisador_semantico/` | `analisador_semantico.py` (tabela de símbolos, escopos, vínculos e tipos) e a impressão das tabelas, da AST anotada e dos diagnósticos. |
+| `gerador_ri/` | `gerador_ri.py`, `tokens_ri.py` (registros da RI) e a impressão da RI. |
+| `gerador_bytecode/` | `gerador_bytecode.py` (duas passagens para resolver os saltos), `tokens_bytecode.py` e a impressão do bytecode e do mapa de memória. |
+| `maquina_virtual/` | `leitor_bytecode.py` (lê e valida o JSON), `maquina_virtual.py` (pc, pilha e memória tipada) e a impressão da saída. |
+| `compilador.py`, `vm.py`, `main.py` | Os três comandos da seção 2.2 do enunciado. |
+| `codigo_fonte/` | Programas de exemplo válidos e inválidos, e o bytecode gerado de `programa.min`. |
+| `evidencias/` | Saída completa do `main.py` para `programa.min` e `laco_booleano.min`: tokens, AST, símbolos, tipos, RI, bytecode e saída da VM da mesma compilação. |
+| `tests/` | Suíte automatizada. |
 
-### Decisões centrais do Parser (Trabalho 02):
+## 6. Formato do bytecode
 
-*   **Descida Recursiva:** As regras da gramática foram mapeadas diretamente para métodos estruturais: `analisar()`, `lerListaItens()`, `lerItem()`, `lerAtribuicao()`, `lerDeclaracao()` e `lerPrint()`.
-*   **Precedência e Associatividade (Etapa 1):** Tratadas através do encadeamento de chamadas `expressao()` (Somas/Subtrações) -> `termo()` (Multiplicações/Divisões) -> `fator()` (Agrupamentos e Literais). O uso de laços `while` no parser garante a associatividade à esquerda, agrupando `10 - 3 - 2` corretamente como `(10 - 3) - 2`.
-*   **Diagnóstico Fail-Fast (Etapa 3):** O parser aborta a execução no primeiro erro sintático detectado. O erro é lançado como `SyntaxError`, com o token atual na mensagem, informando exatamente onde o código quebrou.
+O artefato é um JSON com quatro campos:
 
-### Decisões centrais do Lexer (Trabalho 01):
+```json
+{
+  "versao": "minilang-bytecode/1",
+  "instrucoes": [{"op": "PUSH_INT", "arg": 3}, {"op": "MUL"}, {"op": "HALT"}],
+  "tipos_memoria": ["int", "int", "int"],
+  "mapa_origem": {"0": [2, 11]}
+}
+```
 
-*   **Maior casamento:** O lexer consome o maior lexema válido antes de classificar (ex: `intx` é um `IDENT` inteiro, não `KW_INT` + `IDENT`).
-*   **Alfabeto manual:** Comparação de *code points* ASCII em vez de Regex.
-*   **Progresso garantido:** Evita laços infinitos consumindo símbolos inválidos antes de registrar o diagnóstico léxico.
+- `versao`: identifica o formato. A VM recusa um arquivo com outra versão.
+- `instrucoes`: lista de objetos com `op` e, quando a instrução tem argumento, `arg`. Os saltos (`JMP`, `JMP_FALSE`) já vêm com o índice absoluto da instrução de destino.
+- `tipos_memoria`: uma posição para cada símbolo e cada temporário, com o tipo dela (`int` ou `bool`).
+- `mapa_origem`: índice da instrução para `[linha, coluna]` do fonte. A VM usa isso para mostrar a posição nos erros de execução, como a divisão por zero.
 
-## 5. Limitações de Escopo (Trabalho 02)
+Instruções: `PUSH_INT`, `PUSH_BOOL`, `LOAD`, `STORE`, `ADD`, `SUB`, `MUL`, `DIV`, `LT`, `LE`, `GT`, `GE`, `EQ`, `NE`, `AND`, `OR`, `JMP`, `JMP_FALSE`, `PRINT` e `HALT`, com o comportamento da seção F.
 
-*   **Escopo Restrito do Parser:** Conforme estipulado nos requisitos obrigatórios, a implementação atual foca unicamente em `int`, `print`, atribuições e expressões matemáticas. Comandos de bloco, condicionais (`if/else`) e laços (`while`) foram intencionalmente **removidos/ignorados** no `analisador_sintatico.py` para alinhar com os limites avaliativos desta entrega.
-*   **Sem Execução Semântica:** A AST gerada reflete a estrutura do programa. O parser não executa as operações matemáticas (ex: não resolve `2+3`), nem faz análise semântica (como verificar se uma variável foi declarada antes de ser usada).
+## 7. Código reaproveitado
+
+O analisador léxico e o analisador sintático vieram das atividades anteriores (Trabalho 01 e Trabalho 02) e foram estendidos com `bool`, `true`/`false`, `AND`/`OR`, operadores relacionais, blocos, `if/else` e `while`. A análise semântica veio da atividade de semântica. A RI, o gerador de bytecode e a máquina virtual foram feitos neste trabalho.
+
+## 8. Limitações
+
+- Fica de fora o que o enunciado deixa fora do escopo: funções, vetores, strings, entrada de dados, `for`, `break`, `continue`, operadores unários e otimizações.
+- O parser para no primeiro erro sintático.
+- Overflow de inteiros não é tratado. Os inteiros do Python não têm limite, então valores fora de 32 bits não dão erro.
+- A VM tem um limite de 1.000.000 de passos para não travar em laço infinito.
+
+## 9. Retrospectiva
+
+### Decisões
+
+- Uma pasta para cada etapa do diagrama do trabalho, para dar para avaliar cada parte separada.
+- O bytecode é um JSON, porque o Python já lê e escreve JSON e o arquivo fica fácil de conferir na mão.
+- A análise semântica guarda vínculos e tipos em dicionários indexados pelo `id()` de cada nó, em vez de mudar os nós da AST.
+- O gerador de bytecode faz duas passagens: na primeira gera as instruções e anota o índice de cada rótulo, na segunda troca os rótulos pelos índices.
+- Cada símbolo e cada temporário tem sua própria posição de memória, o que resolve o sombreamento sem trabalho extra.
+- A divisão trunca em direção a zero sem usar float: divide os valores absolutos e coloca o sinal depois.
+- Comparação e igualdade aceitam só um operador por nível, então `1 < 2 < 3` é erro sintático, como pede a gramática.
+
+### Dificuldades
+
+- As maiores dificuldades foram transformar a lógica das aulas em código funcional, para adequar cada regra aprendida em sala dentro de um código automatizado. Também foi novidade mexermos com pytest, pois poucos do grupo tinham experiência com ele.
+
+### Possíveis melhorias
+
+- Continuar a análise sintática depois do primeiro erro para mostrar mais diagnósticos de uma vez.
+- Simular inteiros de 32 bits e acusar overflow.
+- Algumas otimizações simples na RI, como não criar temporário para uma cópia direta.

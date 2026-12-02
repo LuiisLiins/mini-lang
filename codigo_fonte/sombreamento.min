@@ -1,0 +1,9 @@
+int x;
+x = 7;
+{
+    print(x);
+    bool x;
+    x = true;
+    print(x);
+}
+print(x);

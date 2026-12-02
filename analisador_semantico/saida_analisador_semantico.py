@@ -16,24 +16,25 @@ def descreverNoAnotado(no: Any, analisador: AnalisadorSemantico) -> str:
     simbolo = analisador.vinculos.get(id(no))
     vinculo = simbolo.id if simbolo else "ERRO"
     tipo = analisador.tipos.get(id(no))
-    anotacao = f": {tipo.value}" if tipo else ""
+    tipo = tipo.value if tipo else "ERRO"
+    posicao = f"{no.linha}:{no.coluna}"
 
     if isinstance(no, Declaracao):
-        return f"Decl({no.nome}) -> {vinculo}{anotacao}"
+        return f"Declaracao ({no.nome}, {no.tipo}, símbolo {vinculo}, nome em {posicao})"
     elif isinstance(no, Atribuicao):
-        destino = f"{simbolo.id} ({simbolo.tipo.value})" if simbolo else "ERRO"
-        tipo_expressao = analisador.tipos[id(no.valor)].value
-        return f"Atrib({no.nome}) -> {destino} [expr: {tipo_expressao}]"
+        #mostra o tipo do destino igual no exemplo do trabalho
+        tipo_destino = simbolo.tipo.value if simbolo else "ERRO"
+        return f"Atribuicao (destino {no.nome} → {vinculo}, {tipo_destino}, {posicao})"
     elif isinstance(no, Variavel):
-        return f"Variavel({no.nome}) -> {vinculo}{anotacao}"
+        return f"Variavel ({no.nome} → {vinculo}, {tipo}, {posicao})"
     elif isinstance(no, Binaria):
-        return f"Binaria({no.operador}){anotacao}"
+        return f"Binaria ({no.operador}, {tipo}, {posicao})"
     elif isinstance(no, Inteiro):
-        return f"Inteiro({no.valor}){anotacao}"
+        return f"Inteiro ({no.valor}, {tipo}, {posicao})"
     elif isinstance(no, Booleano):
-        return f"Booleano({str(no.valor).lower()}){anotacao}"
+        return f"Booleano ({str(no.valor).lower()}, {tipo}, {posicao})"
     else:
-        return type(no).__name__
+        return f"{type(no).__name__} ({posicao})"
 
 def imprimirTabelasSimbolos(analisador: AnalisadorSemantico) -> None:
     print("\n" + "=" * 60)
@@ -55,7 +56,7 @@ def imprimirAstAnotada(programa: Programa, analisador: AnalisadorSemantico) -> N
     print("\n" + "=" * 60)
     print("2. AST ANOTADA")
     print("=" * 60)
-    print("Programa")
+    print("Programa (escopo global)")
     imprimirArvore(programa, lambda no: descreverNoAnotado(no, analisador))
 
 def imprimirErrosSemanticos(analisador: AnalisadorSemantico) -> None:

@@ -1,0 +1,176 @@
+Código-fonte
+int n;
+bool ativo;
+n = 2;
+ativo = true;
+while (ativo AND (n > 0)) {
+    print(n);
+    n = n - 1;
+}
+print(n == 0);
+
+Sequência de tokens
+KW_INT("int") 1:1 IDENT("n") 1:5 SEMICOLON(";") 1:6
+KW_BOOL("bool") 2:1 IDENT("ativo") 2:6 SEMICOLON(";") 2:11
+IDENT("n") 3:1 ASSIGN("=") 3:3 INT_LITERAL("2") 3:5 SEMICOLON(";") 3:6
+IDENT("ativo") 4:1 ASSIGN("=") 4:7 BOOL_LITERAL("true") 4:9 SEMICOLON(";") 4:13
+KW_WHILE("while") 5:1 LPAREN("(") 5:7 IDENT("ativo") 5:8 AND("AND") 5:14 LPAREN("(") 5:18 IDENT("n") 5:19 GREATER(">") 5:21 INT_LITERAL("0") 5:23 RPAREN(")") 5:24 RPAREN(")") 5:25 LBRACE("{") 5:27
+KW_PRINT("print") 6:5 LPAREN("(") 6:10 IDENT("n") 6:11 RPAREN(")") 6:12 SEMICOLON(";") 6:13
+IDENT("n") 7:5 ASSIGN("=") 7:7 IDENT("n") 7:9 MINUS("-") 7:11 INT_LITERAL("1") 7:13 SEMICOLON(";") 7:14
+RBRACE("}") 8:1
+KW_PRINT("print") 9:1 LPAREN("(") 9:6 IDENT("n") 9:7 EQUAL_EQUAL("==") 9:9 INT_LITERAL("0") 9:12 RPAREN(")") 9:13 SEMICOLON(";") 9:14
+EOF("") 10:1
+
+AST
+Programa
+├─ Declaracao (tipo int, nome n)
+├─ Declaracao (tipo bool, nome ativo)
+├─ Atribuicao (destino n)
+│  └─ Inteiro (2)
+├─ Atribuicao (destino ativo)
+│  └─ Booleano (true)
+├─ Enquanto
+│  ├─ Binaria (AND)
+│  │  ├─ Variavel (ativo)
+│  │  └─ Binaria (>)
+│  │     ├─ Variavel (n)
+│  │     └─ Inteiro (0)
+│  └─ Bloco
+│     ├─ Saida
+│     │  └─ Variavel (n)
+│     └─ Atribuicao (destino n)
+│        └─ Binaria (-)
+│           ├─ Variavel (n)
+│           └─ Inteiro (1)
+└─ Saida
+   └─ Binaria (==)
+      ├─ Variavel (n)
+      └─ Inteiro (0)
+
+============================================================
+1. TABELAS DE SÍMBOLOS POR ESCOPO
+============================================================
+
+[Escopo 0. global]
+  Símbolo  | Nome            | Tipo   | Origem
+  ---------+-----------------+--------+---------
+  s0       | n               | int    | 1:5
+  s1       | ativo           | bool   | 2:6
+
+[Escopo 1. bloco]
+  (vazio)
+
+============================================================
+2. AST ANOTADA
+============================================================
+Programa (escopo global)
+├─ Declaracao (n, int, símbolo s0, nome em 1:5)
+├─ Declaracao (ativo, bool, símbolo s1, nome em 2:6)
+├─ Atribuicao (destino n → s0, int, 3:1)
+│  └─ Inteiro (2, int, 3:5)
+├─ Atribuicao (destino ativo → s1, bool, 4:1)
+│  └─ Booleano (true, bool, 4:9)
+├─ Enquanto (5:1)
+│  ├─ Binaria (AND, bool, 5:14)
+│  │  ├─ Variavel (ativo → s1, bool, 5:8)
+│  │  └─ Binaria (>, bool, 5:21)
+│  │     ├─ Variavel (n → s0, int, 5:19)
+│  │     └─ Inteiro (0, int, 5:23)
+│  └─ Bloco (5:27)
+│     ├─ Saida (6:5)
+│     │  └─ Variavel (n → s0, int, 6:11)
+│     └─ Atribuicao (destino n → s0, int, 7:5)
+│        └─ Binaria (-, int, 7:11)
+│           ├─ Variavel (n → s0, int, 7:9)
+│           └─ Inteiro (1, int, 7:13)
+└─ Saida (9:1)
+   └─ Binaria (==, bool, 9:9)
+      ├─ Variavel (n → s0, int, 9:7)
+      └─ Inteiro (0, int, 9:12)
+
+============================================================
+3. DIAGNÓSTICOS SEMÂNTICOS
+============================================================
+Nenhum erro semântico encontrado.
+
+============================================================
+4. REPRESENTAÇÃO INTERMEDIÁRIA
+============================================================
+      s0 = 0
+      s1 = false
+      s0 = 2
+      s1 = true
+  L1:
+      t1 = s0 > 0
+      t2 = s1 AND t1
+      IF_FALSE t2 GOTO L2
+      PRINT s0
+      t3 = s0 - 1
+      s0 = t3
+      GOTO L1
+  L2:
+      t4 = s0 == 0
+      PRINT t4
+
+============================================================
+5. TEMPORÁRIOS
+============================================================
+  t1     | bool
+  t2     | bool
+  t3     | int
+  t4     | bool
+
+============================================================
+6. MAPEAMENTO DE MEMÓRIA
+============================================================
+  [0] s0     | int
+  [1] s1     | bool
+  [2] t1     | bool
+  [3] t2     | bool
+  [4] t3     | int
+  [5] t4     | bool
+
+============================================================
+7. BYTECODE
+============================================================
+    0  PUSH_INT 0       ; 1:5
+    1  STORE 0          ; 1:5
+    2  PUSH_BOOL false  ; 2:6
+    3  STORE 1          ; 2:6
+    4  PUSH_INT 2       ; 3:1
+    5  STORE 0          ; 3:1
+    6  PUSH_BOOL true   ; 4:1
+    7  STORE 1          ; 4:1
+    8  LOAD 0           ; 5:21
+    9  PUSH_INT 0       ; 5:21
+   10  GT               ; 5:21
+   11  STORE 2          ; 5:21
+   12  LOAD 1           ; 5:14
+   13  LOAD 2           ; 5:14
+   14  AND              ; 5:14
+   15  STORE 3          ; 5:14
+   16  LOAD 3           ; 5:1
+   17  JMP_FALSE 27     ; 5:1
+   18  LOAD 0           ; 6:5
+   19  PRINT            ; 6:5
+   20  LOAD 0           ; 7:11
+   21  PUSH_INT 1       ; 7:11
+   22  SUB              ; 7:11
+   23  STORE 4          ; 7:11
+   24  LOAD 4           ; 7:5
+   25  STORE 0          ; 7:5
+   26  JMP 8            ; 5:1
+   27  LOAD 0           ; 9:9
+   28  PUSH_INT 0       ; 9:9
+   29  EQ               ; 9:9
+   30  STORE 5          ; 9:9
+   31  LOAD 5           ; 9:1
+   32  PRINT            ; 9:1
+   33  HALT             
+
+============================================================
+8. SAÍDA DO PROGRAMA
+============================================================
+2
+1
+true

@@ -31,9 +31,7 @@ REGRAS_OPERADORES = {
     ">": (Tipo.INT, Tipo.BOOL),
     ">=": (Tipo.INT, Tipo.BOOL),
     "AND": (Tipo.BOOL, Tipo.BOOL),
-    "and": (Tipo.BOOL, Tipo.BOOL),
     "OR": (Tipo.BOOL, Tipo.BOOL),
-    "or": (Tipo.BOOL, Tipo.BOOL),
 }
 
 @dataclass(frozen=True)

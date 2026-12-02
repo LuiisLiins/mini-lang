@@ -109,20 +109,16 @@ class AnalisadorSintatico:
 
     #cada nível chama o de cima então quanto mais embaixo maior a precedência
     def lerOu(self) -> Any:
-        return self.lerOperacaoBinaria(self.lerE, TipoToken.KW_OR)
+        return self.lerOperacaoBinaria(self.lerE, TipoToken.OR)
 
     def lerE(self) -> Any:
-        return self.lerOperacaoBinaria(self.lerIgualdade, TipoToken.KW_AND)
+        return self.lerOperacaoBinaria(self.lerIgualdade, TipoToken.AND)
 
     def lerIgualdade(self) -> Any:
-        return self.lerOperacaoBinaria(
-            self.lerComparacao,
-            TipoToken.EQUAL_EQUAL,
-            TipoToken.BANG_EQUAL,
-        )
+        return self.lerOperacaoUnica(self.lerComparacao, TipoToken.EQUAL_EQUAL, TipoToken.BANG_EQUAL)
 
     def lerComparacao(self) -> Any:
-        return self.lerOperacaoBinaria(
+        return self.lerOperacaoUnica(
             self.lerSoma,
             TipoToken.LESS,
             TipoToken.LESS_EQUAL,
@@ -147,15 +143,24 @@ class AnalisadorSintatico:
 
         return expressao
 
+    def lerOperacaoUnica(self, proximo_nivel, *operadores: TipoToken) -> Any:
+        #aqui é if e não while porque só pode um operador desses por nível tipo 1 < 2 < 3 é erro
+        expressao = proximo_nivel()
+
+        if self.tokenAtual().tipo in operadores:
+            operador = self.avancar()
+            direita = proximo_nivel()
+            expressao = Binaria(operador.lexema, expressao, direita, operador.linha, operador.coluna)
+
+        return expressao
+
     def lerFator(self) -> Any:
         token = self.avancar()
 
         if token.tipo == TipoToken.INT_LITERAL:
             return Inteiro(int(token.lexema), token.linha, token.coluna)
-        elif token.tipo == TipoToken.KW_TRUE:
-            return Booleano(True, token.linha, token.coluna)
-        elif token.tipo == TipoToken.KW_FALSE:
-            return Booleano(False, token.linha, token.coluna)
+        elif token.tipo == TipoToken.BOOL_LITERAL:
+            return Booleano(token.lexema == "true", token.linha, token.coluna)
         elif token.tipo == TipoToken.IDENT:
             return Variavel(token.lexema, token.linha, token.coluna)
         elif token.tipo == TipoToken.LPAREN:

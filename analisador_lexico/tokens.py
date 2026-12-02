@@ -8,10 +8,9 @@ class TipoToken(Enum):
     KW_IF = "KW_IF"
     KW_ELSE = "KW_ELSE"
     KW_WHILE = "KW_WHILE"
-    KW_TRUE = "KW_TRUE"
-    KW_FALSE = "KW_FALSE"
-    KW_AND = "KW_AND"
-    KW_OR = "KW_OR"
+    BOOL_LITERAL = "BOOL_LITERAL"
+    AND = "AND"
+    OR = "OR"
     IDENT = "IDENT"
     INT_LITERAL = "INT_LITERAL"
     ASSIGN = "ASSIGN"
@@ -39,14 +38,10 @@ PALAVRAS_RESERVADAS = {
     "if": TipoToken.KW_IF,
     "else": TipoToken.KW_ELSE,
     "while": TipoToken.KW_WHILE,
-    "True": TipoToken.KW_TRUE,
-    "true": TipoToken.KW_TRUE,
-    "False": TipoToken.KW_FALSE,
-    "false": TipoToken.KW_FALSE,
-    "AND": TipoToken.KW_AND,
-    "and": TipoToken.KW_AND,
-    "OR": TipoToken.KW_OR,
-    "or": TipoToken.KW_OR,
+    "true": TipoToken.BOOL_LITERAL,
+    "false": TipoToken.BOOL_LITERAL,
+    "AND": TipoToken.AND,
+    "OR": TipoToken.OR,
 }
 
 SIMBOLOS_SIMPLES = {
